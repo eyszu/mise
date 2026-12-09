@@ -51,7 +51,11 @@ The suite starts the real app against a throw-away database per file (checkout a
 
 ## Limits (on purpose, for now)
 
-One store, one currency, one admin role (no staff accounts or permissions). No online payment: orders are saved as pending and the seller handles payment; "refund" records the refund and emails the customer but does not move money. Themes export as a JSON bundle, not a zip, and have no image upload of their own. The email queue is in memory (a crash can lose queued mail). Product variants, taxes and shipping zones are not modelled.
+- One store, one currency, one admin role (no staff accounts or permissions). 
+- No online payment: orders are saved as pending and the seller handles payment; "refund" records the refund and emails the customer but does not move money. 
+- Themes export as a JSON bundle, not a zip, and have no image upload of their own. 
+- The email queue is in memory (a crash can lose queued mail). - Product variants, taxes and shipping zones are not modelled.
+- Linux only (Enigma is epoll). On Windows use WSL2, on macOS use Docker. IPv4 only.
 
 ---
 
