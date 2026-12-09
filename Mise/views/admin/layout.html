@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}Admin{% endblock %} · {{ store.storeName }} · Mise</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--fg:#1b1f24;--muted:#656d76;--line:#e1e4e8;--brand:#0f6b5c;--brand-fg:#fff;--warn:#9a5b00;--bad:#b42318;--ok:#067647}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--fg)}
+a{color:var(--brand)}h1{font-size:1.5rem;margin:0 0 1rem}h2{font-size:1.1rem;margin:1.5rem 0 .5rem}
+.shell{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+.side{background:#10201d;color:#cfe3de;padding:1rem;position:sticky;top:0;height:100vh;overflow:auto}
+.side .brand{font-weight:700;font-size:1.2rem;color:#fff;margin-bottom:1rem;display:block;text-decoration:none}
+.side a.nav{display:block;color:#cfe3de;text-decoration:none;padding:.4rem .6rem;border-radius:6px}
+.side a.nav:hover,.side a.nav.on{background:#1d3a35;color:#fff}.side .sep{margin:.8rem 0 .3rem;font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:#7fa39b}
+.side form{margin-top:1rem}.main{padding:1.5rem 2rem;max-width:1200px;width:100%}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:1rem 1.2rem;margin-bottom:1rem}
+.grid{display:grid;gap:1rem}.g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}.g4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.stat .n{font-size:1.6rem;font-weight:700}.stat .l{color:var(--muted);font-size:.85rem}
+table{width:100%;border-collapse:collapse;background:var(--card)}th,td{text-align:left;padding:.5rem .6rem;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+td.r,th.r{text-align:right}tr:last-child td{border-bottom:0}
+input,select,textarea,button{font:inherit}input[type=text],input[type=email],input[type=password],input[type=number],input[type=date],input[type=search],input:not([type]),select,textarea{width:100%;padding:.45rem .6rem;border:1px solid #c9ced4;border-radius:6px;background:#fff}
+textarea{min-height:6rem;font-family:inherit}textarea.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;min-height:28rem;white-space:pre}
+label{display:block;font-weight:600;font-size:.88rem;margin-bottom:.9rem}label .hint{display:block;font-weight:400;color:var(--muted);font-size:.8rem}
+label.check{font-weight:400;display:flex;gap:.5rem;align-items:center}label.check input{width:auto}
+.btn,button{display:inline-block;background:var(--brand);color:var(--brand-fg);border:0;border-radius:6px;padding:.45rem .9rem;cursor:pointer;text-decoration:none;font-weight:600}
+.btn.sec,button.sec{background:#fff;color:var(--fg);border:1px solid #c9ced4}.btn.danger,button.danger{background:var(--bad);color:#fff}.btn.small,button.small{padding:.2rem .55rem;font-size:.85rem}
+.row{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}.row.between{justify-content:space-between}.two{display:grid;grid-template-columns:1fr 1fr;gap:1rem}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.muted{color:var(--muted)}.small{font-size:.85rem}.err{color:var(--bad);font-size:.82rem;font-weight:400;display:block}
+.flash{padding:.6rem .9rem;border-radius:8px;margin-bottom:1rem;border:1px solid}.flash.ok{background:#ecfdf3;border-color:#abefc6;color:var(--ok)}.flash.error{background:#fef3f2;border-color:#fecdca;color:var(--bad)}
+.badge{display:inline-block;padding:.05rem .5rem;border-radius:99px;font-size:.78rem;background:#eef0f3;color:#444}.badge.pending,.badge.unfulfilled,.badge.draft,.badge.requested{background:#fff4e0;color:var(--warn)}
+.badge.confirmed,.badge.paid,.badge.active,.badge.published,.badge.delivered,.badge.shipped,.badge.approved,.badge.received{background:#ecfdf3;color:var(--ok)}.badge.cancelled,.badge.refunded,.badge.archived,.badge.rejected{background:#fef3f2;color:var(--bad)}
+.bars{display:flex;gap:2px;align-items:flex-end;height:60px}.bars i{flex:1;background:var(--brand);min-height:2px;border-radius:2px 2px 0 0;opacity:.8}
+.pager{display:flex;gap:.5rem;align-items:center;margin-top:1rem}.filters{display:flex;gap:.6rem;margin-bottom:1rem;flex-wrap:wrap}.filters>*{width:auto!important}
+.thumb{width:44px;height:44px;object-fit:cover;border-radius:6px;background:#eee}.timeline{list-style:none;padding:0;margin:0}.timeline li{padding:.35rem 0;border-bottom:1px dashed var(--line)}
+.checks{max-height:14rem;overflow:auto;border:1px solid var(--line);border-radius:6px;padding:.4rem .6rem}.swatch{display:inline-block;width:14px;height:14px;border-radius:3px;border:1px solid #0003;vertical-align:-2px}
+details>summary{cursor:pointer;font-weight:600}pre.out{background:#0e1512;color:#cfe3de;padding:.8rem;border-radius:8px;overflow:auto;font-size:13px}
+@media(max-width:800px){.shell{grid-template-columns:1fr}.side{position:static;height:auto}.two,.three{grid-template-columns:1fr}.main{padding:1rem}}
+</style>
+</head>
+<body>
+{% if admin %}
+<div class="shell">
+  <aside class="side">
+    <a class="brand" href="/admin">{{ store.storeName }}</a>
+    <a class="nav {{ 'on' if section == '' else '' }}" href="/admin">Dashboard</a>
+    <div class="sep">Sell</div>
+    <a class="nav {{ 'on' if section == 'orders' else '' }}" href="/admin/orders">Orders</a>
+    <a class="nav {{ 'on' if section == 'products' else '' }}" href="/admin/products">Products</a>
+    <a class="nav {{ 'on' if section == 'collections' else '' }}" href="/admin/collections">Collections</a>
+    <a class="nav {{ 'on' if section == 'customers' else '' }}" href="/admin/customers">Customers</a>
+    <div class="sep">Grow</div>
+    <a class="nav {{ 'on' if section == 'discounts' else '' }}" href="/admin/discounts">Discounts</a>
+    <a class="nav {{ 'on' if section == 'marketing' else '' }}" href="/admin/marketing">Email marketing</a>
+    <a class="nav {{ 'on' if section == 'blog' else '' }}" href="/admin/blog">Blog</a>
+    <a class="nav {{ 'on' if section == 'seo' else '' }}" href="/admin/seo">SEO</a>
+    <a class="nav {{ 'on' if section == 'reports' else '' }}" href="/admin/reports">Reports</a>
+    <div class="sep">Store</div>
+    <a class="nav {{ 'on' if section == 'themes' else '' }}" href="/admin/themes">Themes</a>
+    <a class="nav {{ 'on' if section == 'settings' else '' }}" href="/admin/settings">Settings</a>
+    <a class="nav" href="/" target="_blank" rel="noopener">View storefront ↗</a>
+    <form action="/admin/logout" method="post"><span class="small">{{ admin.email }}</span><br><button class="sec small" type="submit">Sign out</button></form>
+  </aside>
+  <main class="main">
+    {% if flash %}<div class="flash {{ flash.kind }}" role="status">{{ flash.text }}</div>{% endif %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% else %}
+<main class="main" style="max-width:420px;margin:4rem auto">{% block bare %}{% endblock %}</main>
+{% endif %}
+</body>
+</html>

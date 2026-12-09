@@ -1,0 +1,12 @@
+{% extends "layout.html" %}
+{% import "_macros.html" as m %}
+{% block title %}Customers{% endblock %}
+{% block content %}
+<div class="row between"><h1>Customers</h1><a class="btn" href="/admin/marketing">Email marketing</a></div>
+<form class="filters" method="get"><input type="search" name="q" value="{{ q }}" placeholder="Search name or email"><label class="check" style="margin:0"><input type="checkbox" name="marketing" value="1" {% if marketing %}checked{% endif %}> subscribed only</label><button class="sec">Filter</button></form>
+<table><thead><tr><th>Customer</th><th>Email list</th><th class="r">Orders</th><th class="r">Spent</th><th>Joined</th></tr></thead><tbody>
+{% for c in customers %}<tr><td>{{ c.name }}<br><span class="muted small">{{ c.email }}</span></td><td>{% if c.acceptsMarketing %}<span class="badge active">subscribed</span>{% else %}<span class="badge">no</span>{% endif %}</td><td class="r">{{ c.ordersCount }}</td><td class="r">{{ c.totalSpentCents|money }}</td><td>{{ c.createdAt|date("yyyy-MM-dd") }}</td></tr>
+{% else %}<tr><td colspan="5" class="muted">No customers yet.</td></tr>{% endfor %}
+</tbody></table>
+{{ m.pager(paging, '&q=' ~ (q|urlencode)) }}
+{% endblock %}

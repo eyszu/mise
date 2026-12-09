@@ -1,0 +1,11 @@
+{% extends "layout.html" %}
+{% block content %}
+<article class="article">
+  <h1>{{ post.title }}</h1>
+  <p class="muted small">{{ post.publishedAt|date("MMMM d, yyyy") }}{% if post.authorName %} &middot; by {{ post.authorName }}{% endif %}{% if post.category %} &middot; <a href="/blog?category={{ post.category|urlencode }}">{{ post.category }}</a>{% endif %}</p>
+  {% if post.imageUrl %}<img class="post-img" src="{{ post.imageUrl }}" alt="{{ post.imageAlt or post.title }}">{% endif %}
+  <div class="prose">{{ post.body|markdown }}</div>
+  {% if post.tags %}<p class="chips">{% for t in post.tags %}<a class="chip" href="/blog?tag={{ t|urlencode }}">{{ t }}</a>{% endfor %}</p>{% endif %}
+  <p><a href="/blog">&larr; Back to the journal</a></p>
+</article>
+{% endblock %}

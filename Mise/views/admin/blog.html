@@ -1,0 +1,11 @@
+{% extends "layout.html" %}
+{% import "_macros.html" as m %}
+{% block title %}Blog{% endblock %}
+{% block content %}
+<div class="row between"><h1>Blog</h1><a class="btn" href="/admin/blog/new">Write a post</a></div>
+<table><thead><tr><th>Post</th><th>Category</th><th>Tags</th><th>Status</th><th>Updated</th></tr></thead><tbody>
+{% for p in posts %}<tr><td><a href="/admin/blog/{{ p.id }}">{{ p.title }}</a></td><td>{{ p.category }}</td><td>{{ p.tags|join(', ') }}</td><td><span class="badge {{ p.status }}">{{ p.status }}</span></td><td>{{ p.updatedAt|ago }}</td></tr>
+{% else %}<tr><td colspan="5" class="muted">No posts yet.</td></tr>{% endfor %}
+</tbody></table>
+{{ m.pager(paging) }}
+{% endblock %}

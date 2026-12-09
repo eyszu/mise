@@ -1,0 +1,38 @@
+{% macro field(f, errors, name, label, type='text', hint='', attrs='') %}
+<label>{{ label }}{% if hint %}<span class="hint">{{ hint }}</span>{% endif %}
+  <input type="{{ type }}" name="{{ name }}" value="{{ f[name]|default('') }}" {{ attrs|safe }}>
+  {% if errors[name] %}<span class="err">{{ errors[name] }}</span>{% endif %}
+</label>
+{% endmacro %}
+
+{% macro area(f, errors, name, label, rows=5, hint='', cls='') %}
+<label>{{ label }}{% if hint %}<span class="hint">{{ hint }}</span>{% endif %}
+  <textarea name="{{ name }}" rows="{{ rows }}" class="{{ cls }}">{{ f[name]|default('') }}</textarea>
+  {% if errors[name] %}<span class="err">{{ errors[name] }}</span>{% endif %}
+</label>
+{% endmacro %}
+
+{% macro check(f, errors, name, label) %}
+<label class="check"><input type="checkbox" name="{{ name }}" {% if f[name] %}checked{% endif %}> {{ label }}</label>
+{% endmacro %}
+
+{% macro choose(f, errors, name, label, options, hint='') %}
+<label>{{ label }}{% if hint %}<span class="hint">{{ hint }}</span>{% endif %}
+  <select name="{{ name }}">{% for o in options %}<option value="{{ o[0] }}" {% if f[name] == o[0] %}selected{% endif %}>{{ o[1] }}</option>{% endfor %}</select>
+  {% if errors[name] %}<span class="err">{{ errors[name] }}</span>{% endif %}
+</label>
+{% endmacro %}
+
+{% macro form_errors(errors) %}
+{% if errors.form %}<div class="flash error">{{ errors.form }}</div>{% endif %}
+{% endmacro %}
+
+{% macro pager(paging, extra='') %}
+{% if paging.pages > 1 %}
+<div class="pager">
+  {% if paging.page > 1 %}<a class="btn sec small" href="?page={{ paging.page - 1 }}{{ extra }}">← Previous</a>{% endif %}
+  <span class="muted small">Page {{ paging.page }} of {{ paging.pages }} · {{ paging.total }} in total</span>
+  {% if paging.page < paging.pages %}<a class="btn sec small" href="?page={{ paging.page + 1 }}{{ extra }}">Next →</a>{% endif %}
+</div>
+{% endif %}
+{% endmacro %}

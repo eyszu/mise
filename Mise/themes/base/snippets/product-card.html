@@ -1,0 +1,10 @@
+<a class="card" href="{{ p.url }}">
+  <div class="card-img">
+    {% if p.imageUrl %}<img src="{{ p.imageUrl }}" alt="{{ p.imageAlt or p.title }}" loading="lazy">{% else %}<span class="noimg">{{ p.title|first }}</span>{% endif %}
+    {% if not p.inStock %}<span class="badge">Sold out</span>{% elif p.onSale %}<span class="badge sale">Sale</span>{% endif %}
+  </div>
+  <div class="card-body">
+    <h3>{{ p.title }}</h3>
+    <p class="price">{% if p.onSale %}<s>{{ p.compareAtCents|money }}</s> {% endif %}{{ p.priceCents|money }}</p>
+  </div>
+</a>

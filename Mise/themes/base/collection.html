@@ -1,0 +1,27 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="page-head">
+  <h1>{{ title }}</h1>
+  {% if description %}<div class="prose">{{ description|markdown }}</div>{% endif %}
+</div>
+{% if showSort %}
+<form class="sortbar" method="get">
+  {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+  <label>Sort by
+    <select name="sort" onchange="this.form.submit()">
+      <option value="">Newest</option>
+      <option value="price-asc" {% if sort == 'price-asc' %}selected{% endif %}>Price: low to high</option>
+      <option value="price-desc" {% if sort == 'price-desc' %}selected{% endif %}>Price: high to low</option>
+      <option value="title" {% if sort == 'title' %}selected{% endif %}>Name</option>
+    </select>
+  </label>
+  <noscript><button>Apply</button></noscript>
+</form>
+{% endif %}
+{% if products %}
+<div class="grid">{% for p in products %}{% include "snippets/product-card.html" %}{% endfor %}</div>
+{% include "snippets/pagination.html" %}
+{% else %}
+<p class="muted">Nothing here yet.</p>
+{% endif %}
+{% endblock %}

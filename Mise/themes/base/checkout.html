@@ -1,0 +1,45 @@
+{% extends "layout.html" %}
+{% block content %}
+<h1>Checkout</h1>
+<div class="checkout">
+  <form action="/checkout" method="post" class="stack">
+    {% if errors %}<div class="notice error"><ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+    <h2>Contact</h2>
+    <label>Email <input type="email" name="email" value="{{ f.email }}" required autocomplete="email"></label>
+    <label class="check"><input type="checkbox" name="marketing" {% if f.marketing %}checked{% endif %}> Email me news and offers</label>
+    <h2>Shipping address</h2>
+    <label>Full name <input name="name" value="{{ f.name }}" required autocomplete="name"></label>
+    <label>Address <input name="line1" value="{{ f.line1 }}" required autocomplete="address-line1"></label>
+    <label>Apartment, suite, etc. (optional) <input name="line2" value="{{ f.line2 }}" autocomplete="address-line2"></label>
+    <div class="two">
+      <label>City <input name="city" value="{{ f.city }}" required autocomplete="address-level2"></label>
+      <label>State / region <input name="region" value="{{ f.region }}" autocomplete="address-level1"></label>
+    </div>
+    <div class="two">
+      <label>Postal code <input name="postal" value="{{ f.postal }}" required autocomplete="postal-code"></label>
+      <label>Country <input name="country" value="{{ f.country }}" required autocomplete="country-name"></label>
+    </div>
+    <label>Phone (optional) <input name="phone" value="{{ f.phone }}" autocomplete="tel"></label>
+    <h2>Shipping method</h2>
+    <label class="check"><input type="radio" name="shipping" value="standard" {% if cart.shippingMethod == 'standard' %}checked{% endif %}> Standard ({{ standardCents|money }}{% if freeOver > 0 %}, free over {{ freeOver|money }}{% endif %})</label>
+    <label class="check"><input type="radio" name="shipping" value="express" {% if cart.shippingMethod == 'express' %}checked{% endif %}> Express ({{ expressCents|money }})</label>
+    <label>Note for the seller (optional) <textarea name="note" rows="3">{{ f.note }}</textarea></label>
+    <h2>Payment</h2>
+    <p class="muted">Online payment is not switched on yet. Your order is saved as <strong>pending</strong> and we will email you how to pay.</p>
+    <button type="submit">Place order &middot; {{ cart.totalCents|money }}</button>
+  </form>
+  <aside class="summary">
+    <h2>Order summary</h2>
+    <ul class="plain">
+      {% for l in cart.lines %}<li><span>{{ l.quantity }} &times; {{ l.product.title }}</span><span>{{ l.lineCents|money }}</span></li>{% endfor %}
+    </ul>
+    <dl class="totals">
+      <dt>Subtotal</dt><dd>{{ cart.subtotalCents|money }}</dd>
+      {% if cart.discountCents > 0 %}<dt>Discount</dt><dd>-{{ cart.discountCents|money }}</dd>{% endif %}
+      <dt>Shipping</dt><dd>{% if cart.shippingCents == 0 %}Free{% else %}{{ cart.shippingCents|money }}{% endif %}</dd>
+      <dt class="grand">Total</dt><dd class="grand">{{ cart.totalCents|money }}</dd>
+    </dl>
+    <p><a href="/cart">Edit cart</a></p>
+  </aside>
+</div>
+{% endblock %}

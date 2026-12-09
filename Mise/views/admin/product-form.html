@@ -1,0 +1,44 @@
+{% extends "layout.html" %}
+{% import "_macros.html" as m %}
+{% block title %}{{ 'Edit product' if product else 'New product' }}{% endblock %}
+{% block content %}
+<div class="row between"><h1>{{ product.title if product else 'New product' }}</h1>{% if product and product.status == 'active' %}<a href="{{ product.url }}" target="_blank" rel="noopener">View in store ↗</a>{% endif %}</div>
+<form action="{{ '/admin/products/' ~ product.id if product else '/admin/products' }}" method="post" enctype="multipart/form-data">
+  {{ m.form_errors(errors) }}
+  <div class="grid g2">
+    <div class="card">
+      {{ m.field(f, errors, 'title', 'Title') }}
+      {{ m.area(f, errors, 'description', 'Description', 8, 'Markdown works: **bold**, *italic*, lists, links.') }}
+      <div class="three">
+        {{ m.field(f, errors, 'price', 'Price', 'text', '', 'inputmode="decimal" placeholder="0.00"') }}
+        {{ m.field(f, errors, 'compare_at', 'Compare-at price', 'text', 'Shows a sale', 'inputmode="decimal" placeholder="0.00"') }}
+        {{ m.field(f, errors, 'sku', 'SKU') }}
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        {{ m.choose(f, errors, 'status', 'Status', [['draft','Draft (hidden)'],['active','Active (in the store)'],['archived','Archived']]) }}
+        <div class="two">{{ m.field(f, errors, 'stock', 'Stock count', 'number', '', 'min="0"') }}<div><br>{{ m.check(f, errors, 'track_inventory', 'Track stock (sell out at 0)') }}</div></div>
+        <label>Collections<span class="hint">Pick any</span></label>
+        <div class="checks">{% for c in collections %}<label class="check"><input type="checkbox" name="collections" value="{{ c.id }}" {% if c.id in selected %}checked{% endif %}> {{ c.title }}</label>{% else %}<span class="muted small">No collections yet.</span>{% endfor %}</div>
+      </div>
+      <div class="card">
+        <label>Picture<span class="hint">PNG, JPEG, GIF or WebP, up to 5 MB</span><input type="file" name="image" accept="image/*"></label>
+        {% if f.image_url %}<img class="thumb" style="width:90px;height:90px" src="{{ f.image_url }}" alt="">{% endif %}
+        <input type="hidden" name="image_url" value="{{ f.image_url|default('') }}">
+        {{ m.field(f, errors, 'image_alt', 'Picture description (alt text)', 'text', 'Read aloud by screen readers and used by search engines.') }}
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h2 style="margin-top:0">Search engine listing</h2>
+    {{ m.field(f, errors, 'handle', 'Page URL', 'text', 'The address ends with /products/your-handle. Leave empty to build it from the title.') }}
+    {{ m.field(f, errors, 'seo_title', 'Page title', 'text', 'Up to 70 characters. Empty = product title.') }}
+    {{ m.area(f, errors, 'seo_description', 'Meta description', 3, 'Up to 160 characters. Empty = start of the description.') }}
+  </div>
+  <div class="row"><button type="submit">Save product</button><a class="btn sec" href="/admin/products">Back</a></div>
+</form>
+{% if product %}
+<form action="/admin/products/{{ product.id }}/delete" method="post" style="margin-top:1.5rem" onsubmit="return confirm('Delete this product? Past orders keep their details.')"><button class="danger small">Delete product</button></form>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "layout.html" %}
+{% block content %}
+<section class="hero">
+  <h1>{{ theme.heroText or store.tagline }}</h1>
+  <p class="muted">{{ store.seoDescription }}</p>
+  <p><a class="button" href="/products">Shop all products</a></p>
+</section>
+
+{% if nav %}
+<section>
+  <h2>Collections</h2>
+  <div class="chips">{% for c in nav %}<a class="chip" href="{{ c.url }}">{{ c.title }} <span class="muted">({{ c.productCount }})</span></a>{% endfor %}</div>
+</section>
+{% endif %}
+
+<section>
+  <h2>New arrivals</h2>
+  {% if products %}
+  <div class="grid">{% for p in products %}{% include "snippets/product-card.html" %}{% endfor %}</div>
+  {% else %}<p class="muted">Products are coming soon.</p>{% endif %}
+</section>
+
+{% if posts %}
+<section>
+  <h2>From the journal</h2>
+  <div class="posts">
+    {% for post in posts %}
+    <article class="post-card">
+      <h3><a href="{{ post.url }}">{{ post.title }}</a></h3>
+      <p class="muted small">{{ post.publishedAt|date("MMM d, yyyy") }}</p>
+      <p>{{ post.excerpt or (post.body|plain(140)) }}</p>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

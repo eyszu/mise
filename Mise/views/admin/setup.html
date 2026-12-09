@@ -1,0 +1,15 @@
+{% extends "layout.html" %}
+{% import "_macros.html" as m %}
+{% block title %}Set up{% endblock %}
+{% block bare %}
+<div class="card">
+  <h1>Create the admin account</h1>
+  <p class="muted">This page only works while there is no admin yet.</p>
+  <form action="/admin/setup" method="post">
+    {{ m.field(f, errors, 'name', 'Your name') }}
+    {{ m.field(f, errors, 'email', 'Email', 'email') }}
+    {{ m.field(f, errors, 'password', 'Password', 'password', 'At least 8 characters', 'autocomplete="new-password"') }}
+    <button type="submit">Create account</button>
+  </form>
+</div>
+{% endblock %}

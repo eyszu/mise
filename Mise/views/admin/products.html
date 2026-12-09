@@ -1,0 +1,25 @@
+{% extends "layout.html" %}
+{% import "_macros.html" as m %}
+{% block title %}Products{% endblock %}
+{% block content %}
+<div class="row between"><h1>Products</h1><a class="btn" href="/admin/products/new">Add product</a></div>
+<form class="filters" method="get">
+  <input type="search" name="q" value="{{ q }}" placeholder="Search products">
+  <select name="status"><option value="">Any status</option>{% for s in ['active','draft','archived'] %}<option value="{{ s }}" {% if status == s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+  <select name="sort">{% for s in [['newest','Newest'],['title','Title'],['stock','Lowest stock'],['price-asc','Price low–high'],['price-desc','Price high–low']] %}<option value="{{ s[0] }}" {% if sort == s[0] %}selected{% endif %}>{{ s[1] }}</option>{% endfor %}</select>
+  <button class="sec">Filter</button>
+</form>
+<table>
+  <thead><tr><th></th><th>Product</th><th>Status</th><th class="r">Price</th><th class="r">Stock</th><th>Adjust stock</th></tr></thead>
+  <tbody>
+  {% for p in products %}<tr>
+    <td>{% if p.imageUrl %}<img class="thumb" src="{{ p.imageUrl }}" alt="">{% endif %}</td>
+    <td><a href="/admin/products/{{ p.id }}">{{ p.title }}</a><br><span class="muted small">{{ p.sku }}</span></td>
+    <td><span class="badge {{ p.status }}">{{ p.status }}</span></td><td class="r">{{ p.priceCents|money }}</td>
+    <td class="r">{% if p.trackInventory %}{% if p.stock <= 5 %}<strong style="color:var(--warn)">{{ p.stock }}</strong>{% else %}{{ p.stock }}{% endif %}{% else %}<span class="muted">not tracked</span>{% endif %}</td>
+    <td>{% if p.trackInventory %}<form action="/admin/products/{{ p.id }}/stock" method="post" class="row"><button name="delta" value="-1" class="sec small" aria-label="Remove one">−1</button><button name="delta" value="1" class="sec small" aria-label="Add one">+1</button><button name="delta" value="10" class="sec small">+10</button></form>{% endif %}</td>
+  </tr>{% else %}<tr><td colspan="6" class="muted">No products yet. <a href="/admin/products/new">Add the first one</a>.</td></tr>{% endfor %}
+  </tbody>
+</table>
+{{ m.pager(paging, '&q=' ~ (q|urlencode) ~ '&status=' ~ status ~ '&sort=' ~ sort) }}
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "layout.html" %}
+{% import "_macros.html" as m %}
+{% block title %}Post{% endblock %}
+{% block content %}
+<div class="row between"><h1>{{ post.title if post else 'New post' }}</h1>{% if post and post.status == 'published' %}<a href="{{ post.url }}" target="_blank" rel="noopener">View post ↗</a>{% endif %}</div>
+<form action="{{ '/admin/blog/' ~ post.id if post else '/admin/blog' }}" method="post" enctype="multipart/form-data">
+  {{ m.form_errors(errors) }}
+  <div class="grid g2">
+    <div class="card">
+      {{ m.field(f, errors, 'title', 'Title') }}
+      {{ m.area(f, errors, 'excerpt', 'Excerpt', 2, 'A short teaser for lists. Up to 300 characters.') }}
+      {{ m.area(f, errors, 'body', 'Body', 16, 'Markdown: # headings, **bold**, *italic*, lists, [links](https://…), > quotes.') }}
+    </div>
+    <div>
+      <div class="card">
+        {{ m.choose(f, errors, 'status', 'Status', [['draft','Draft'],['published','Published']]) }}
+        {{ m.field(f, errors, 'category', 'Category', 'text', 'One category per post.', 'list="cats"') }}
+        <datalist id="cats">{% for c in categories %}<option value="{{ c.name }}">{% endfor %}</datalist>
+        {{ m.field(f, errors, 'tags', 'Tags', 'text', 'Up to 5, separated by commas.') }}
+      </div>
+      <div class="card">
+        <label>Cover picture<input type="file" name="image" accept="image/*"></label>
+        {% if f.image_url %}<img class="thumb" style="width:90px;height:90px" src="{{ f.image_url }}" alt="">{% endif %}
+        <input type="hidden" name="image_url" value="{{ f.image_url|default('') }}">
+        {{ m.field(f, errors, 'image_alt', 'Picture description (alt text)') }}
+      </div>
+    </div>
+  </div>
+  <div class="card"><h2 style="margin-top:0">Search engine listing</h2>
+    {{ m.field(f, errors, 'handle', 'Page URL', 'text', '/blog/your-handle. Empty = from title.') }}
+    {{ m.field(f, errors, 'seo_title', 'Page title', 'text', 'Up to 70 characters.') }}
+    {{ m.area(f, errors, 'seo_description', 'Meta description', 3, 'Up to 160 characters.') }}
+  </div>
+  <div class="row"><button>Save post</button><a class="btn sec" href="/admin/blog">Back</a></div>
+</form>
+{% if post %}<form action="/admin/blog/{{ post.id }}/delete" method="post" style="margin-top:1.5rem" onsubmit="return confirm('Delete this post?')"><button class="danger small">Delete post</button></form>{% endif %}
+{% endblock %}

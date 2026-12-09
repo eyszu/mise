@@ -1,0 +1,30 @@
+{% extends "layout.html" %}
+{% block content %}
+<article class="product">
+  <div class="product-media">
+    {% if product.imageUrl %}<img src="{{ product.imageUrl }}" alt="{{ product.imageAlt or product.title }}">{% else %}<div class="noimg big">{{ product.title|first }}</div>{% endif %}
+  </div>
+  <div class="product-info">
+    <h1>{{ product.title }}</h1>
+    <p class="price big">{% if product.onSale %}<s>{{ product.compareAtCents|money }}</s> {% endif %}{{ product.priceCents|money }}</p>
+    {% if product.inStock %}
+      {% if product.lowStock and product.trackInventory %}<p class="warn">Only {{ product.stock }} left</p>{% endif %}
+      <form action="/cart/add" method="post" class="buy">
+        <input type="hidden" name="product_id" value="{{ product.id }}">
+        <label>Quantity <input type="number" name="qty" value="1" min="1" max="{{ product.trackInventory and product.stock or 99 }}"></label>
+        <button type="submit">Add to cart</button>
+      </form>
+    {% else %}
+      <p class="warn">Sold out</p>
+    {% endif %}
+    <div class="prose">{{ product.description|markdown }}</div>
+    {% if product.sku %}<p class="muted small">SKU {{ product.sku }}</p>{% endif %}
+  </div>
+</article>
+{% if related %}
+<section>
+  <h2>You may also like</h2>
+  <div class="grid">{% for p in related %}{% include "snippets/product-card.html" %}{% endfor %}</div>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "layout.html" %}
+{% block title %}{{ file }}{% endblock %}
+{% block content %}
+<div class="row between"><h1>{{ file }}</h1><a href="/admin/themes/{{ theme.id }}">← {{ theme.name }}</a></div>
+{% if errors %}<div class="flash error"><strong>Not saved. Fix this first:</strong>{% for e in errors %}<pre class="out">{{ e }}</pre>{% endfor %}</div>{% endif %}
+<form action="/admin/themes/{{ theme.id }}/file" method="post">
+  <input type="hidden" name="name" value="{{ file }}">
+  <textarea name="content" class="code" {% if theme.builtin %}readonly{% endif %} spellcheck="false">{{ content }}</textarea>
+  <div class="row" style="margin-top:.8rem">{% if not theme.builtin %}<button>Save file</button>{% else %}<span class="muted">Built-in: read-only.</span>{% endif %}</div>
+</form>
+{% if not theme.builtin and not required %}<form action="/admin/themes/{{ theme.id }}/file/delete" method="post" style="margin-top:1rem"><input type="hidden" name="name" value="{{ file }}"><button class="danger small">Delete file</button></form>{% endif %}
+{% endblock %}

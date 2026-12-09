@@ -1,0 +1,15 @@
+{% extends "layout.html" %}
+{% block title %}Sign in{% endblock %}
+{% block bare %}
+<div class="card">
+  <h1>Sign in to Mise</h1>
+  {% if error %}<div class="flash error">{{ error }}</div>{% endif %}
+  <form action="/admin/login" method="post">
+    <input type="hidden" name="next" value="{{ next }}">
+    <label>Email <input type="email" name="email" value="{{ email }}" required autofocus autocomplete="username"></label>
+    <label>Password <input type="password" name="password" required autocomplete="current-password"></label>
+    <button type="submit">Sign in</button>
+  </form>
+  {% if needsSetup %}<p class="small">No admin account yet. <a href="/admin/setup">Create the first one</a>.</p>{% endif %}
+</div>
+{% endblock %}

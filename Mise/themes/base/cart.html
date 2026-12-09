@@ -1,0 +1,41 @@
+{% extends "layout.html" %}
+{% block content %}
+<h1>Your cart</h1>
+{% if cart.isEmpty %}
+  <p class="muted">Your cart is empty.</p>
+  <p><a class="button" href="/products">Continue shopping</a></p>
+{% else %}
+<form action="/cart/update" method="post">
+  <table class="lines">
+    <thead><tr><th>Item</th><th>Price</th><th>Qty</th><th class="r">Total</th><th></th></tr></thead>
+    <tbody>
+    {% for l in cart.lines %}
+      <tr>
+        <td><a href="{{ l.product.url }}">{{ l.product.title }}</a>{% if l.limited %}<br><span class="warn small">Limited to {{ l.quantity }} in stock</span>{% endif %}</td>
+        <td>{{ l.product.priceCents|money }}</td>
+        <td><input type="number" name="qty_{{ l.product.id }}" value="{{ l.quantity }}" min="0" max="99" aria-label="Quantity for {{ l.product.title }}"></td>
+        <td class="r">{{ l.lineCents|money }}</td>
+        <td><button class="link" name="remove" value="{{ l.product.id }}" title="Remove">Remove</button></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p><button type="submit" class="secondary">Update cart</button></p>
+</form>
+
+<div class="cart-bottom">
+  <form action="/cart/discount" method="post" class="code">
+    <label>Discount code <input name="code" placeholder="Enter code"></label>
+    <button class="secondary" type="submit">Apply</button>
+    {% if cart.codeProblem %}<p class="warn small">{{ cart.codeProblem }}</p>{% endif %}
+  </form>
+  <dl class="totals">
+    <dt>Subtotal</dt><dd>{{ cart.subtotalCents|money }}</dd>
+    {% for o in cart.offers %}{% if o.amountCents > 0 %}<dt>{{ o.title }}</dt><dd>-{{ o.amountCents|money }}</dd>{% elif o.kind == 'free_shipping' %}<dt>{{ o.title }}</dt><dd>Free shipping</dd>{% endif %}{% endfor %}
+    <dt>Shipping</dt><dd>{% if cart.shippingCents == 0 %}Free{% else %}{{ cart.shippingCents|money }}{% endif %}</dd>
+    <dt class="grand">Total</dt><dd class="grand">{{ cart.totalCents|money }}</dd>
+  </dl>
+</div>
+<p class="r"><a class="button" href="/checkout">Checkout</a></p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "layout.html" %}
+{% import "_macros.html" as m %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+<h1>Settings</h1>
+<form action="/admin/settings" method="post">
+  {{ m.form_errors(errors) }}
+  <div class="grid g2">
+    <div class="card"><h2 style="margin-top:0">Store</h2>
+      {{ m.field(f, errors, 'store_name', 'Store name') }}{{ m.field(f, errors, 'tagline', 'Tagline') }}{{ m.field(f, errors, 'announcement', 'Announcement bar', 'text', 'Shown above the header. Empty = hidden.') }}
+      {{ m.field(f, errors, 'seller_email', 'Seller email', 'email', 'New order emails go here.') }}
+      <div class="two">{{ m.field(f, errors, 'currency', 'Currency code') }}{{ m.field(f, errors, 'currency_symbol', 'Currency symbol') }}</div>
+    </div>
+    <div class="card"><h2 style="margin-top:0">Shipping</h2>
+      {{ m.field(f, errors, 'shipping_standard', 'Standard shipping') }}{{ m.field(f, errors, 'shipping_express', 'Express shipping') }}{{ m.field(f, errors, 'free_over', 'Free standard shipping over', 'text', 'Empty = never free.') }}
+    </div>
+  </div>
+  <div class="grid g2">
+    <div class="card"><h2 style="margin-top:0">Google tag (Analytics 4)</h2>
+      {{ m.field(f, errors, 'gtag_id', 'Google tag ID', 'text', 'Looks like G-ABC123XYZ. Leave empty to turn tracking off. The tag loads on every storefront page, never in this admin.') }}
+    </div>
+    <div class="card"><h2 style="margin-top:0">Search engines</h2>
+      {{ m.field(f, errors, 'seo_title', 'Home page title') }}{{ m.area(f, errors, 'seo_description', 'Home page description', 3) }}{{ m.check(f, errors, 'robots_index', 'Let search engines index the store') }}
+    </div>
+  </div>
+  <button>Save settings</button>
+</form>
+<div class="card" style="margin-top:1.5rem;max-width:480px"><h2 style="margin-top:0">Change password</h2>
+  <form action="/admin/settings/password" method="post">
+    <label>Current password <input type="password" name="current" required autocomplete="current-password"></label>
+    <label>New password <input type="password" name="new" required minlength="8" autocomplete="new-password"></label>
+    <button class="sec">Change password</button>
+  </form>
+</div>
+{% endblock %}

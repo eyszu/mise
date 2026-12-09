@@ -1,0 +1,25 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="page-head">
+  <h1>{% if category %}Category: {{ category }}{% elif tag %}Tagged: {{ tag }}{% else %}Journal{% endif %}</h1>
+</div>
+<div class="blog-layout">
+  <div>
+    {% for post in posts %}
+    <article class="post-card">
+      {% if post.imageUrl %}<a href="{{ post.url }}"><img class="post-img" src="{{ post.imageUrl }}" alt="{{ post.imageAlt or post.title }}" loading="lazy"></a>{% endif %}
+      <h2><a href="{{ post.url }}">{{ post.title }}</a></h2>
+      <p class="muted small">{{ post.publishedAt|date("MMM d, yyyy") }}{% if post.category %} &middot; <a href="/blog?category={{ post.category|urlencode }}">{{ post.category }}</a>{% endif %}</p>
+      <p>{{ post.excerpt or (post.body|plain(200)) }}</p>
+    </article>
+    {% else %}
+    <p class="muted">No posts yet.</p>
+    {% endfor %}
+    {% include "snippets/pagination.html" %}
+  </div>
+  <aside>
+    {% if categories %}<h3>Categories</h3><ul class="plain">{% for c in categories %}<li><a href="/blog?category={{ c.name|urlencode }}">{{ c.name }}</a> <span class="muted">({{ c.count }})</span></li>{% endfor %}</ul>{% endif %}
+    {% if tags %}<h3>Tags</h3><div class="chips">{% for t in tags %}<a class="chip" href="/blog?tag={{ t.name|urlencode }}">{{ t.name }}</a>{% endfor %}</div>{% endif %}
+  </aside>
+</div>
+{% endblock %}

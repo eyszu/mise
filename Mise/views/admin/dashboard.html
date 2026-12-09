@@ -1,0 +1,61 @@
+{% extends "layout.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Dashboard</h1>
+<div class="grid g4">
+  <div class="card stat"><div class="n" id="live-visitors">{{ live.visitorsNow }}</div><div class="l">Visitors in the last 5 min</div></div>
+  <div class="card stat"><div class="n" id="live-orders">{{ today.orders }}</div><div class="l">Orders today · <span id="live-net">{{ today.netCents|money }}</span></div></div>
+  <div class="card stat"><div class="n">{{ week.orders }}</div><div class="l">Orders in 7 days · {{ week.netCents|money }}</div></div>
+  <div class="card stat"><div class="n">{{ month.orders }}</div><div class="l">Orders in 30 days · {{ month.netCents|money }}</div></div>
+</div>
+<div class="grid g4">
+  <a class="card stat" href="/admin/orders?status=pending" style="text-decoration:none;color:inherit"><div class="n" id="live-pending">{{ toConfirm }}</div><div class="l">Orders waiting to be confirmed</div></a>
+  <a class="card stat" href="/admin/orders?fulfillment=unfulfilled" style="text-decoration:none;color:inherit"><div class="n">{{ toShip }}</div><div class="l">Orders to ship</div></a>
+  <div class="card stat"><div class="n">{{ openReturns }}</div><div class="l">Open returns</div></div>
+  <a class="card stat" href="/admin/products?sort=stock" style="text-decoration:none;color:inherit"><div class="n">{{ lowStock|length }}</div><div class="l">Products low on stock</div></a>
+</div>
+<div class="grid g2">
+  <div class="card">
+    <h2 style="margin-top:0">Traffic, last 30 minutes · <span id="live-views">{{ live.viewsLast30 }}</span> views</h2>
+    <div class="bars" id="live-bars">{% for n in live.perMinute %}<i style="height:{{ (n * 100 // maxPerMinute) if n > 0 else 3 }}%" title="{{ n }}"></i>{% endfor %}</div>
+    <h2>Sources</h2>
+    <table id="live-sources"><thead><tr><th>Source</th><th class="r">Visitors</th><th class="r">Views</th></tr></thead><tbody>
+    {% for s in live.sources %}<tr><td>{{ s.source }}</td><td class="r">{{ s.visitors }}</td><td class="r">{{ s.views }}</td></tr>{% else %}<tr><td colspan="3" class="muted">No visits yet.</td></tr>{% endfor %}
+    </tbody></table>
+    <p class="small muted">Updates every 5 seconds. <a href="/admin/reports/traffic">Traffic report</a></p>
+  </div>
+  <div class="card">
+    <h2 style="margin-top:0">Low stock</h2>
+    <table><thead><tr><th>Product</th><th class="r">Left</th></tr></thead><tbody>
+    {% for p in lowStock %}<tr><td><a href="/admin/products/{{ p.id }}">{{ p.title }}</a></td><td class="r">{{ p.stock }}</td></tr>{% else %}<tr><td colspan="2" class="muted">All stocked up.</td></tr>{% endfor %}
+    </tbody></table>
+  </div>
+</div>
+<div class="card">
+  <div class="row between"><h2 style="margin:0">Recent orders</h2><a href="/admin/orders">All orders →</a></div>
+  <table><thead><tr><th>Order</th><th>Customer</th><th>Status</th><th>Shipping</th><th class="r">Total</th><th>When</th></tr></thead><tbody>
+  {% for o in recent %}<tr><td><a href="/admin/orders/{{ o.id }}">#{{ o.number }}</a></td><td>{{ o.name }}</td><td><span class="badge {{ o.status }}">{{ o.status }}</span> <span class="badge {{ o.paymentStatus }}">{{ o.paymentStatus }}</span></td><td><span class="badge {{ o.fulfillmentStatus }}">{{ o.fulfillmentStatus }}</span></td><td class="r">{{ o.totalCents|money }}</td><td>{{ o.createdAt|ago }}</td></tr>
+  {% else %}<tr><td colspan="6" class="muted">No orders yet.</td></tr>{% endfor %}
+  </tbody></table>
+</div>
+<script>
+(function(){
+  var money=function(c){return '{{ store.currencySymbol }}'+(c/100).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,',');};
+  var esc=function(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML;};
+  function tick(){
+    fetch('/admin/api/live',{credentials:'same-origin'}).then(function(r){return r.ok?r.json():null}).then(function(d){
+      if(!d)return;
+      document.getElementById('live-visitors').textContent=d.visitorsNow;
+      document.getElementById('live-views').textContent=d.viewsLast30;
+      document.getElementById('live-orders').textContent=d.ordersToday;
+      document.getElementById('live-net').textContent=money(d.netToday);
+      document.getElementById('live-pending').textContent=d.pending;
+      var max=Math.max.apply(null,d.perMinute.concat([1]));
+      document.getElementById('live-bars').innerHTML=d.perMinute.map(function(n){return '<i title="'+n+'" style="height:'+(n>0?Math.round(n*100/max):3)+'%"></i>'}).join('');
+      document.querySelector('#live-sources tbody').innerHTML=d.sources.length?d.sources.map(function(s){return '<tr><td>'+esc(s.source)+'</td><td class="r">'+s.visitors+'</td><td class="r">'+s.views+'</td></tr>'}).join(''):'<tr><td colspan="3" class="muted">No visits yet.</td></tr>';
+    }).catch(function(){});
+  }
+  setInterval(tick,5000);
+})();
+</script>
+{% endblock %}

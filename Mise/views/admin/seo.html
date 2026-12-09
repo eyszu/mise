@@ -1,0 +1,22 @@
+{% extends "layout.html" %}
+{% block title %}SEO{% endblock %}
+{% block content %}
+<h1>SEO</h1>
+<div class="grid g4">
+  <div class="card stat"><div class="n">{{ missingProducts }}</div><div class="l">Products needing SEO work</div></div>
+  <div class="card stat"><div class="n">{{ missingPosts }}</div><div class="l">Posts needing SEO work</div></div>
+  <div class="card stat"><div class="n">{{ 'On' if gtagOn else 'Off' }}</div><div class="l">Google tag · <a href="/admin/settings">change</a></div></div>
+  <div class="card stat"><div class="n"><a href="/sitemap.xml" target="_blank" rel="noopener">sitemap</a></div><div class="l">and <a href="/robots.txt" target="_blank" rel="noopener">robots.txt</a></div></div>
+</div>
+<div class="card"><h2 style="margin-top:0">Products</h2>
+<table><thead><tr><th>Product</th><th>Page URL</th><th>Title</th><th>Description</th><th>Alt text</th></tr></thead><tbody>
+{% for p in products %}<tr><td><a href="/admin/products/{{ p.id }}">{{ p.title }}</a></td><td class="muted small">{{ p.url }}</td>
+<td>{{ '✓' if p.seoTitle else '—' }}</td><td>{{ '✓' if p.seoDescription else '—' }}</td><td>{% if p.imageUrl %}{{ '✓' if p.imageAlt else '—' }}{% else %}<span class="muted">no picture</span>{% endif %}</td></tr>
+{% else %}<tr><td colspan="5" class="muted">No products.</td></tr>{% endfor %}</tbody></table></div>
+<div class="card"><h2 style="margin-top:0">Blog posts</h2>
+<table><thead><tr><th>Post</th><th>Page URL</th><th>Title</th><th>Description</th><th>Alt text</th></tr></thead><tbody>
+{% for p in posts %}<tr><td><a href="/admin/blog/{{ p.id }}">{{ p.title }}</a></td><td class="muted small">{{ p.url }}</td>
+<td>{{ '✓' if p.seoTitle else '—' }}</td><td>{{ '✓' if p.seoDescription else '—' }}</td><td>{% if p.imageUrl %}{{ '✓' if p.imageAlt else '—' }}{% else %}<span class="muted">no picture</span>{% endif %}</td></tr>
+{% else %}<tr><td colspan="5" class="muted">No posts.</td></tr>{% endfor %}</tbody></table></div>
+<p class="muted small">“—” means the field is empty: Mise then builds a default from the title and text.</p>
+{% endblock %}

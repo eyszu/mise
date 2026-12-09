@@ -1,0 +1,35 @@
+{% extends "layout.html" %}
+{% import "_macros.html" as m %}
+{% block title %}Discount{% endblock %}
+{% block content %}
+<h1>{{ discount.title if discount else 'Create discount' }}</h1>
+<form action="{{ '/admin/discounts/' ~ discount.id if discount else '/admin/discounts' }}" method="post">
+  {{ m.form_errors(errors) }}
+  <div class="card">
+    {{ m.field(f, errors, 'title', 'Title', 'text', 'Shown to the shopper in the cart, e.g. “Summer sale”.') }}
+    {{ m.check(f, errors, 'automatic', 'Automatic offer (no code needed)') }}
+    {{ m.field(f, errors, 'code', 'Discount code', 'text', 'Letters and digits, e.g. WELCOME10. Not needed for automatic offers.') }}
+    <div class="three">
+      {{ m.choose(f, errors, 'kind', 'Type', [['percent','Percent off'],['fixed','Fixed amount off'],['free_shipping','Free shipping']]) }}
+      {{ m.field(f, errors, 'value', 'Value', 'text', 'Percent (1–100) or an amount like 5.00') }}
+      {{ m.field(f, errors, 'min_subtotal', 'Minimum subtotal', 'text', 'Optional') }}
+    </div>
+    <div class="two">
+      {{ m.choose(f, errors, 'applies_to', 'Applies to', [['all','Everything in the cart'],['collection','One collection'],['product','One product']]) }}
+      <label>Which one?<span class="hint">Only for collection / product</span>
+        <select name="target_id"><option value="">—</option>
+          <optgroup label="Collections">{% for c in collections %}<option value="{{ c.id }}" {% if f.target_id == c.id|string %}selected{% endif %}>{{ c.title }}</option>{% endfor %}</optgroup>
+          <optgroup label="Products">{% for p in products %}<option value="{{ p.id }}" {% if f.target_id == p.id|string %}selected{% endif %}>{{ p.title }}</option>{% endfor %}</optgroup>
+        </select>{% if errors.target_id %}<span class="err">{{ errors.target_id }}</span>{% endif %}</label>
+    </div>
+    <div class="three">
+      {{ m.field(f, errors, 'starts_at', 'Starts', 'date') }}
+      {{ m.field(f, errors, 'ends_at', 'Ends (last day)', 'date') }}
+      {{ m.field(f, errors, 'usage_limit', 'Usage limit', 'number', 'Empty = unlimited', 'min="1"') }}
+    </div>
+    {{ m.check(f, errors, 'active', 'Active') }}
+  </div>
+  <div class="row"><button>Save discount</button><a class="btn sec" href="/admin/discounts">Back</a></div>
+</form>
+{% if discount %}<form action="/admin/discounts/{{ discount.id }}/delete" method="post" style="margin-top:1.5rem"><button class="danger small">Delete discount</button></form>{% endif %}
+{% endblock %}

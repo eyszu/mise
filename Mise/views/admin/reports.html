@@ -1,0 +1,22 @@
+{% extends "layout.html" %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<h1>Reports</h1>
+{% if not report %}
+<div class="grid g2">{% for r in reports %}<a class="card" href="/admin/reports/{{ r.key }}" style="text-decoration:none;color:inherit"><strong>{{ r.title }}</strong><br><span class="muted">{{ r.description }}</span></a>{% endfor %}</div>
+{% else %}
+<p><a href="/admin/reports">← All reports</a></p>
+<div class="card">
+  <h2 style="margin-top:0">{{ report.title }}</h2><p class="muted">{{ report.description }}</p>
+  <form method="get" class="filters">
+    {% if report.usesRange %}<label class="check" style="margin:0">From <input type="date" name="from" value="{{ from }}"></label><label class="check" style="margin:0">To <input type="date" name="to" value="{{ to }}"></label>{% endif %}
+    {% if report.usesGroup %}<select name="group">{% for g in ['day','week','month'] %}<option value="{{ g }}" {% if group == g %}selected{% endif %}>By {{ g }}</option>{% endfor %}</select>{% endif %}
+    <button class="sec">Run</button><a class="btn sec" href="{{ csvUrl }}">Download CSV</a>
+  </form>
+  <table><thead><tr>{% for c in columns %}<th class="{{ 'r' if c.kind != 'text' else '' }}">{{ c.title }}</th>{% endfor %}</tr></thead><tbody>
+  {% for row in rows %}<tr>{% for cell in row %}<td class="{{ 'r' if columns[loop.index0].kind != 'text' else '' }}">{{ cell }}</td>{% endfor %}</tr>{% else %}<tr><td colspan="{{ columns|length }}" class="muted">No data in this range.</td></tr>{% endfor %}
+  {% if rows %}<tr style="font-weight:700">{% for cell in totalRow %}<td class="{{ 'r' if columns[loop.index0].kind != 'text' else '' }}">{{ cell }}</td>{% endfor %}</tr>{% endif %}
+  </tbody></table>
+</div>
+{% endif %}
+{% endblock %}

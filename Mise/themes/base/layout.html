@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  {% include "snippets/seo.html" %}
+  <link rel="stylesheet" href="/assets/theme.css?v={{ theme_version }}">
+  {% block head %}{% endblock %}
+</head>
+<body class="header-{{ theme.header }} cards-{{ theme.cardStyle }}">
+  {% if store.announcement %}<div class="announce">{{ store.announcement }}</div>{% endif %}
+  <header class="site-header">
+    <div class="container bar">
+      <a class="logo" href="/">{{ store.storeName }}</a>
+      <nav class="nav">
+        <a href="/products">Shop</a>
+        {% for c in nav %}{% if loop.index <= 4 %}<a href="{{ c.url }}">{{ c.title }}</a>{% endif %}{% endfor %}
+        <a href="/blog">Journal</a>
+        <a class="cart-link" href="/cart">Cart{% if cart_count > 0 %} <span class="count">{{ cart_count }}</span>{% endif %}</a>
+      </nav>
+    </div>
+    <form class="search container" action="/search" method="get" role="search">
+      <input type="search" name="q" placeholder="Search products" aria-label="Search products">
+    </form>
+  </header>
+  {% if notice %}<div class="notice {{ notice.kind }}">{{ notice.text }}</div>{% endif %}
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="site-footer">
+    <div class="container foot">
+      <div>
+        <strong>{{ store.storeName }}</strong>
+        <p class="muted">{{ store.tagline }}</p>
+      </div>
+      <form class="newsletter" action="/subscribe" method="post">
+        <label for="nl-email">Get news and offers by email</label>
+        <div class="row"><input id="nl-email" type="email" name="email" placeholder="you@example.com" required><button type="submit">Subscribe</button></div>
+      </form>
+    </div>
+    <p class="container muted small">&copy; {{ year }} {{ store.storeName }}. Powered by Mise.</p>
+  </footer>
+</body>
+</html>

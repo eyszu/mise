@@ -1,0 +1,36 @@
+{% extends "layout.html" %}
+{% import "_macros.html" as m %}
+{% block title %}Theme{% endblock %}
+{% block content %}
+<div class="row between"><h1>{{ theme.name }}</h1><div><a href="/admin/themes">← Themes</a></div></div>
+{% if theme.builtin %}<div class="flash ok">Built-in themes are read-only. <form action="/admin/themes/{{ theme.id }}/clone" method="post" style="display:inline"><button class="small">Duplicate to edit</button></form></div>{% endif %}
+{% if problems %}<div class="flash error"><ul>{% for e in problems %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+<form action="/admin/themes/{{ theme.id }}" method="post">
+<fieldset {% if theme.builtin %}disabled{% endif %} style="border:0;padding:0;margin:0">
+<div class="grid g2">
+  <div class="card"><h2 style="margin-top:0">Look</h2>
+    {{ m.field(f, errors, 'name', 'Name') }}{{ m.field(f, errors, 'description', 'Description') }}
+    <div class="three">
+      {{ m.field(f, errors, 'bg', 'Background', 'text', '#rrggbb') }}{{ m.field(f, errors, 'surface', 'Cards', 'text', '#rrggbb') }}{{ m.field(f, errors, 'fg', 'Text', 'text', '#rrggbb') }}
+      {{ m.field(f, errors, 'muted', 'Muted text', 'text', '#rrggbb') }}{{ m.field(f, errors, 'border', 'Borders', 'text', '#rrggbb') }}{{ m.field(f, errors, 'accent', 'Accent', 'text', '#rrggbb') }}
+    </div>
+    {{ m.field(f, errors, 'accent_text', 'Text on accent', 'text', '#rrggbb') }}
+  </div>
+  <div class="card"><h2 style="margin-top:0">Layout</h2>
+    {{ m.field(f, errors, 'font', 'Body font') }}{{ m.field(f, errors, 'heading_font', 'Heading font') }}
+    <div class="three">{{ m.field(f, errors, 'radius', 'Corner radius', 'number', '0–40') }}{{ m.field(f, errors, 'grid_columns', 'Product columns', 'number', '1–6') }}
+      {{ m.choose(f, errors, 'header', 'Header', [['left','Left'],['centered','Centered']]) }}</div>
+    {{ m.choose(f, errors, 'card_style', 'Card style', [['plain','Plain'],['bordered','Bordered'],['shadow','Shadow']]) }}
+    {{ m.field(f, errors, 'hero_text', 'Home page headline') }}
+  </div>
+</div>
+{% if not theme.builtin %}<button>Save theme settings</button>{% endif %}
+</fieldset>
+</form>
+<div class="card" style="margin-top:1rem"><h2 style="margin-top:0">Template files</h2>
+  <p class="muted">Themes are written in Blink, a Jinja-style language: <code>{{ '{{ product.title }}' }}</code>, <code>{{ '{% for p in products %}' }}</code>, <code>{{ '{% extends "layout.html" %}' }}</code>.</p>
+  <table><tbody>{% for f in files %}<tr><td><a href="/admin/themes/{{ theme.id }}/file?name={{ f|urlencode }}">{{ f }}</a></td></tr>{% endfor %}</tbody></table>
+  {% if not theme.builtin %}<form action="/admin/themes/{{ theme.id }}/file/new" method="post" class="row" style="margin-top:.8rem"><input name="name" placeholder="snippets/banner.html" style="width:16rem"><button class="sec">Add file</button></form>{% endif %}
+  <p><a class="btn sec" href="/admin/themes/{{ theme.id }}/export">Export theme</a></p>
+</div>
+{% endblock %}

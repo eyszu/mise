@@ -1,0 +1,21 @@
+{% extends "layout.html" %}
+{% import "_macros.html" as m %}
+{% block title %}Email marketing{% endblock %}
+{% block content %}
+<h1>Email marketing</h1>
+<div class="grid g2">
+  <div class="card">
+    <h2 style="margin-top:0">New campaign</h2>
+    <p class="muted">Goes to <strong>{{ recipients }}</strong> {{ 'customer' if recipients == 1 else 'customers' }} who agreed to emails (checkout box or newsletter form). Every email carries an unsubscribe link.</p>
+    <form method="post" action="/admin/marketing">
+      {{ m.form_errors(errors) }}
+      {{ m.field(f, errors, 'subject', 'Subject') }}
+      {{ m.area(f, errors, 'body', 'Message', 10, 'Plain text. {{name}} and {{store}} are replaced for each person.') }}
+      <div class="row"><button name="test" value="1" class="sec" formnovalidate>Send a test to me</button><button onclick="return confirm('Send this campaign to {{ recipients }} people?')">Send to everyone</button></div>
+    </form>
+  </div>
+  <div class="card"><h2 style="margin-top:0">Sent campaigns</h2>
+    <table><tbody>{% for c in campaigns %}<tr><td>{{ c.subject }}<br><span class="muted small">{{ c.createdAt|date("yyyy-MM-dd HH:mm") }}</span></td><td class="r">{{ c.recipients }} sent</td></tr>{% else %}<tr><td class="muted">Nothing sent yet.</td></tr>{% endfor %}</tbody></table>
+  </div>
+</div>
+{% endblock %}

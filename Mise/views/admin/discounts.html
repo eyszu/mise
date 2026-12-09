@@ -1,0 +1,12 @@
+{% extends "layout.html" %}
+{% block title %}Discounts{% endblock %}
+{% block content %}
+<div class="row between"><h1>Discounts &amp; offers</h1><a class="btn" href="/admin/discounts/new">Create discount</a></div>
+<p class="muted">A <strong>code</strong> is typed by the shopper in the cart. An <strong>automatic offer</strong> applies on its own. When several apply, the best money-off wins; free shipping is added on top.</p>
+<table><thead><tr><th>Title</th><th>Code</th><th>What</th><th>Applies to</th><th class="r">Used</th><th>Status</th></tr></thead><tbody>
+{% for d in discounts %}<tr><td><a href="/admin/discounts/{{ d.id }}">{{ d.title }}</a></td><td>{% if d.automatic %}<span class="badge">automatic</span>{% else %}<code>{{ d.code }}</code>{% endif %}</td>
+<td>{% if d.kind == 'fixed' %}{{ d.value|money }} off{% else %}{{ d.summary }}{% endif %}{% if d.minSubtotalCents > 0 %}<br><span class="muted small">min {{ d.minSubtotalCents|money }}</span>{% endif %}</td>
+<td>{{ d.appliesTo }}</td><td class="r">{{ d.usedCount }}{% if d.usageLimit %} / {{ d.usageLimit }}{% endif %}</td><td>{% if d.active %}<span class="badge active">active</span>{% else %}<span class="badge archived">off</span>{% endif %}</td></tr>
+{% else %}<tr><td colspan="6" class="muted">No discounts yet.</td></tr>{% endfor %}
+</tbody></table>
+{% endblock %}

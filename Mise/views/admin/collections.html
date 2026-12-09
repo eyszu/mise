@@ -1,0 +1,8 @@
+{% extends "layout.html" %}
+{% block title %}Collections{% endblock %}
+{% block content %}
+<div class="row between"><h1>Collections</h1><a class="btn" href="/admin/collections/new">Add collection</a></div>
+<table><thead><tr><th>Collection</th><th>URL</th><th class="r">Products</th></tr></thead><tbody>
+{% for c in collections %}<tr><td><a href="/admin/collections/{{ c.id }}">{{ c.title }}</a></td><td class="muted">{{ c.url }}</td><td class="r">{{ c.productCount }}</td></tr>{% else %}<tr><td colspan="3" class="muted">No collections yet.</td></tr>{% endfor %}
+</tbody></table>
+{% endblock %}

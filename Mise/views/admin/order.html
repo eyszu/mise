@@ -1,0 +1,76 @@
+{% extends "layout.html" %}
+{% block title %}Order #{{ order.number }}{% endblock %}
+{% block content %}
+<div class="row between"><h1>Order #{{ order.number }}</h1>
+  <div><span class="badge {{ order.status }}">{{ order.status }}</span> <span class="badge {{ order.paymentStatus }}">payment {{ order.paymentStatus }}</span> <span class="badge {{ order.fulfillmentStatus }}">{{ order.fulfillmentStatus }}</span></div></div>
+<p class="muted">Placed {{ order.createdAt|date("yyyy-MM-dd HH:mm") }} UTC · source: {{ order.source }} · <a href="/orders/{{ order.publicToken }}" target="_blank" rel="noopener">customer view ↗</a></p>
+<div class="grid g2">
+  <div class="card">
+    <h2 style="margin-top:0">Customer</h2>
+    <p><strong>{{ order.name }}</strong><br><a href="mailto:{{ order.email }}">{{ order.email }}</a>{% if order.phone %}<br>{{ order.phone }}{% endif %}</p>
+    <h2>Ship to</h2>
+    <p>{{ order.shipLine1 }}{% if order.shipLine2 %}<br>{{ order.shipLine2 }}{% endif %}<br>{{ order.shipCity }} {{ order.shipRegion }} {{ order.shipPostal }}<br>{{ order.shipCountry }}</p>
+    <p class="muted small">Method: {{ order.shippingMethod }}</p>
+    {% if order.note %}<h2>Customer note</h2><p>{{ order.note }}</p>{% endif %}
+    {% if order.trackingNumber %}<h2>Tracking</h2><p>{{ order.carrier }} · {{ order.trackingNumber }}</p>{% endif %}
+  </div>
+  <div class="card">
+    <h2 style="margin-top:0">Items</h2>
+    <table><tbody>{% for i in items %}<tr><td>{{ i.quantity }} × {{ i.title }}<br><span class="muted small">{{ i.sku }}{% if i.returnedQty > 0 %} · {{ i.returnedQty }} returned{% endif %}</span></td><td class="r">{{ i.lineCents|money }}</td></tr>{% endfor %}
+    <tr><td>Subtotal</td><td class="r">{{ order.subtotalCents|money }}</td></tr>
+    {% if order.discountCents > 0 %}<tr><td>Discount {% if order.discountCode %}({{ order.discountCode }}){% endif %}</td><td class="r">-{{ order.discountCents|money }}</td></tr>{% endif %}
+    <tr><td>Shipping</td><td class="r">{{ order.shippingCents|money }}</td></tr>
+    <tr><td><strong>Total</strong></td><td class="r"><strong>{{ order.totalCents|money }}</strong></td></tr>
+    {% if order.refundedCents > 0 %}<tr><td>Refunded</td><td class="r">-{{ order.refundedCents|money }}</td></tr>{% endif %}</tbody></table>
+  </div>
+</div>
+
+{% if order.status != 'cancelled' %}
+<div class="card">
+  <h2 style="margin-top:0">Actions</h2>
+  <div class="row">
+    {% if order.status == 'pending' %}<form action="/admin/orders/{{ order.id }}/confirm" method="post" class="row"><label class="check" style="margin:0"><input type="checkbox" name="paid"> also mark as paid</label><button>Confirm order</button></form>{% endif %}
+    {% if order.paymentStatus == 'pending' %}<form action="/admin/orders/{{ order.id }}/paid" method="post"><button class="sec">Mark as paid</button></form>{% endif %}
+    {% if order.fulfillmentStatus == 'shipped' %}<form action="/admin/orders/{{ order.id }}/deliver" method="post"><button class="sec">Mark delivered</button></form>{% endif %}
+  </div>
+  {% if order.fulfillmentStatus == 'unfulfilled' %}
+  <h2>Ship</h2>
+  <form action="/admin/orders/{{ order.id }}/ship" method="post" class="row"><input name="carrier" placeholder="Carrier" style="width:12rem"><input name="tracking" placeholder="Tracking number" style="width:14rem"><button>Mark as shipped &amp; email customer</button></form>
+  {% endif %}
+  {% if order.fulfillmentStatus == 'unfulfilled' %}
+  <h2>Cancel</h2>
+  <form action="/admin/orders/{{ order.id }}/cancel" method="post" class="row"><input name="reason" placeholder="Reason (optional)" style="width:16rem">
+    <label class="check" style="margin:0"><input type="checkbox" name="restock" checked> return items to stock</label>
+    {% if order.refundableCents > 0 %}<label class="check" style="margin:0"><input type="checkbox" name="refund" checked> refund payment</label>{% endif %}
+    <button class="danger">Cancel order</button></form>
+  {% endif %}
+  {% if order.refundableCents > 0 %}
+  <h2>Refund</h2>
+  <form action="/admin/orders/{{ order.id }}/refund" method="post" class="row"><input name="amount" placeholder="Amount, up to {{ order.refundableCents|cents }}" style="width:14rem"><input name="reason" placeholder="Reason" style="width:16rem"><button class="sec">Refund</button></form>
+  <p class="small muted">Mise records the refund and emails the customer. It does not move money: send it back with your payment provider.</p>
+  {% endif %}
+  {% if order.fulfillmentStatus == 'shipped' or order.fulfillmentStatus == 'delivered' %}
+  <h2>Record a return</h2>
+  <form action="/admin/orders/{{ order.id }}/return" method="post" class="row"><input name="reason" placeholder="Reason" style="width:20rem"><label class="check" style="margin:0"><input type="checkbox" name="restock" checked> restock when received</label><button class="sec">Record return</button></form>
+  {% endif %}
+</div>
+{% endif %}
+
+{% if returns %}
+<div class="card"><h2 style="margin-top:0">Returns</h2>
+  <table><tbody>{% for r in returns %}<tr><td><span class="badge {{ r.status }}">{{ r.status }}</span> {{ r.reason }}<br><span class="muted small">{{ r.createdAt|date("yyyy-MM-dd") }}{% if r.restock %} · will restock{% endif %}</span></td>
+    <td class="r">{% if r.status == 'requested' or r.status == 'approved' %}<form action="/admin/orders/{{ order.id }}/returns/{{ r.id }}" method="post" class="row" style="justify-content:flex-end">
+      {% if r.status == 'requested' %}<button name="status" value="approved" class="sec small">Approve</button><button name="status" value="rejected" class="sec small">Reject</button>{% endif %}
+      <button name="status" value="received" class="small">Mark received</button></form>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+{% endif %}
+
+<div class="grid g2">
+  <div class="card"><h2 style="margin-top:0">History</h2>
+    <ul class="timeline">{% for e in events %}<li><span class="muted small">{{ e.createdAt|date("MMM d HH:mm") }}</span> · {{ e.message }}</li>{% endfor %}</ul>
+    <form action="/admin/orders/{{ order.id }}/note" method="post" class="row" style="margin-top:.8rem"><input name="note" placeholder="Add a private note" style="flex:1"><button class="sec">Add</button></form>
+  </div>
+  <div class="card"><h2 style="margin-top:0">Refunds</h2>
+    <table><tbody>{% for r in refunds %}<tr><td>{{ r.createdAt|date("yyyy-MM-dd") }} {{ r.reason }}</td><td class="r">{{ r.amountCents|money }}</td></tr>{% else %}<tr><td class="muted">No refunds.</td></tr>{% endfor %}</tbody></table>
+  </div>
+</div>
+{% endblock %}

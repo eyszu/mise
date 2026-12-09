@@ -1,0 +1,25 @@
+{% extends "layout.html" %}
+{% import "_macros.html" as m %}
+{% block title %}Collection{% endblock %}
+{% block content %}
+<h1>{{ collection.title if collection else 'New collection' }}</h1>
+<form action="{{ '/admin/collections/' ~ collection.id if collection else '/admin/collections' }}" method="post">
+  {{ m.form_errors(errors) }}
+  <div class="grid g2">
+    <div class="card">
+      {{ m.field(f, errors, 'title', 'Title') }}
+      {{ m.area(f, errors, 'description', 'Description', 4, 'Markdown works.') }}
+      {{ m.field(f, errors, 'image_url', 'Picture URL', 'text', 'Optional. Upload pictures on a product, then paste its /uploads/... address here.') }}
+      {{ m.field(f, errors, 'image_alt', 'Picture description (alt text)') }}
+      {{ m.field(f, errors, 'handle', 'Page URL', 'text', '/collections/your-handle. Empty = from title.') }}
+      {{ m.field(f, errors, 'seo_title', 'SEO title') }}
+      {{ m.area(f, errors, 'seo_description', 'Meta description', 3) }}
+    </div>
+    <div class="card"><label>Products in this collection</label>
+      <div class="checks" style="max-height:30rem">{% for p in products %}<label class="check"><input type="checkbox" name="products" value="{{ p.id }}" {% if p.id in selected %}checked{% endif %}> {{ p.title }} <span class="badge {{ p.status }}">{{ p.status }}</span></label>{% else %}<span class="muted small">No products yet.</span>{% endfor %}</div>
+    </div>
+  </div>
+  <div class="row"><button>Save collection</button><a class="btn sec" href="/admin/collections">Back</a></div>
+</form>
+{% if collection %}<form action="/admin/collections/{{ collection.id }}/delete" method="post" style="margin-top:1.5rem" onsubmit="return confirm('Delete this collection? Its products stay in the shop.')"><button class="danger small">Delete collection</button></form>{% endif %}
+{% endblock %}

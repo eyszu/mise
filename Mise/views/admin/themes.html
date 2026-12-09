@@ -1,0 +1,43 @@
+{% extends "layout.html" %}
+{% block title %}Themes{% endblock %}
+{% block content %}
+<h1>Themes</h1>
+{% if errors %}<div class="flash error"><ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+<div class="grid g2">
+{% for t in themes %}
+  <div class="card">
+    <div class="row between"><h2 style="margin:0">{{ t.name }}</h2>{% if t.slug == active %}<span class="badge active">in use</span>{% endif %}{% if t.builtin %}<span class="badge">built-in</span>{% endif %}</div>
+    <p class="muted">{{ t.description }}</p>
+    <p><span class="swatch" style="background:{{ t.config.bg }}"></span> <span class="swatch" style="background:{{ t.config.surface }}"></span> <span class="swatch" style="background:{{ t.config.accent }}"></span> <span class="swatch" style="background:{{ t.config.fg }}"></span></p>
+    <div class="row">
+      {% if t.slug != active %}<form action="/admin/themes/{{ t.id }}/activate" method="post"><button>Use this theme</button></form>{% endif %}
+      <a class="btn sec" href="/admin/themes/{{ t.id }}">{{ 'View' if t.builtin else 'Edit' }}</a>
+      <form action="/admin/themes/{{ t.id }}/clone" method="post"><button class="sec">Duplicate</button></form>
+      <a class="btn sec" href="/admin/themes/{{ t.id }}/export">Export</a>
+      {% if not t.builtin and t.slug != active %}<form action="/admin/themes/{{ t.id }}/delete" method="post" onsubmit="return confirm('Delete this theme?')"><button class="danger">Delete</button></form>{% endif %}
+    </div>
+  </div>
+{% endfor %}
+</div>
+<div class="grid g2">
+  <div class="card"><h2 style="margin-top:0">Generate a theme</h2>
+    <p class="muted">Pick a brand colour, a light or dark mode and a style. Mise works out readable colours for you.</p>
+    <form action="/admin/themes/generate" method="post">
+      <label>Name <input name="name" value="{{ g.name|default('') }}" required></label>
+      <div class="three">
+        <label>Brand colour <input type="color" name="brand" value="{{ g.brand|default('#1f5f5b') }}" style="height:2.3rem;padding:2px"></label>
+        <label>Mode <select name="mode"><option value="light" {% if g.mode == 'light' %}selected{% endif %}>Light</option><option value="dark" {% if g.mode == 'dark' %}selected{% endif %}>Dark</option></select></label>
+        <label>Style <select name="style">{% for s in styles %}<option value="{{ s }}" {% if g.style == s %}selected{% endif %}>{{ s|capitalize }}</option>{% endfor %}</select></label>
+      </div>
+      <button>Generate theme</button>
+    </form>
+  </div>
+  <div class="card"><h2 style="margin-top:0">Import a theme</h2>
+    <p class="muted">Choose a <code>.mise-theme.json</code> file exported from Mise. Every template is checked before it is saved.</p>
+    <form action="/admin/themes/import" method="post" enctype="multipart/form-data">
+      <label>Theme file <input type="file" name="bundle" accept=".json,application/json" required></label>
+      <button>Import</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

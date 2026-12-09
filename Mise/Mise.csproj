@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Mise</RootNamespace>
+    <AssemblyName>Mise</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- <ProjectReference Include="../../../src/Enigma/Enigma.csproj" /> -->
+    <!-- <ProjectReference Include="../../../src/Enigma.Postgres/Enigma.Postgres.csproj" />
+    <ProjectReference Include="../../../src/Blink/Blink.csproj" /> -->
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="migrations/**" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="views/**" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="themes/**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Blink-Templates" Version="1.0.0" />
+    <PackageReference Include="Enigma-Framework" Version="1.0.1" />
+    <PackageReference Include="Enigma-Postgres" Version="1.0.0" />
+  </ItemGroup>
+</Project>

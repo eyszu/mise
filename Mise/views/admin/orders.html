@@ -1,0 +1,22 @@
+{% extends "layout.html" %}
+{% import "_macros.html" as m %}
+{% block title %}Orders{% endblock %}
+{% block content %}
+<h1>Orders</h1>
+<form class="filters" method="get">
+  <input type="search" name="q" value="{{ q }}" placeholder="Search number, name or email">
+  <select name="status"><option value="">Any status</option>{% for s in ['pending','confirmed','cancelled'] %}<option value="{{ s }}" {% if status == s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+  <select name="fulfillment"><option value="">Any shipping</option>{% for s in ['unfulfilled','shipped','delivered','returned'] %}<option value="{{ s }}" {% if fulfillment == s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+  <button type="submit" class="sec">Filter</button>
+</form>
+<table>
+  <thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>Status</th><th>Payment</th><th>Shipping</th><th class="r">Total</th></tr></thead>
+  <tbody>
+  {% for o in orders %}<tr>
+    <td><a href="/admin/orders/{{ o.id }}">#{{ o.number }}</a></td><td>{{ o.createdAt|date("yyyy-MM-dd HH:mm") }}</td><td>{{ o.name }}<br><span class="muted small">{{ o.email }}</span></td>
+    <td><span class="badge {{ o.status }}">{{ o.status }}</span></td><td><span class="badge {{ o.paymentStatus }}">{{ o.paymentStatus }}</span></td><td><span class="badge {{ o.fulfillmentStatus }}">{{ o.fulfillmentStatus }}</span></td><td class="r">{{ o.totalCents|money }}</td>
+  </tr>{% else %}<tr><td colspan="7" class="muted">No orders match.</td></tr>{% endfor %}
+  </tbody>
+</table>
+{{ m.pager(paging, '&q=' ~ (q|urlencode) ~ '&status=' ~ status ~ '&fulfillment=' ~ fulfillment) }}
+{% endblock %}

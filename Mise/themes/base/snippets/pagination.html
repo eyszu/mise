@@ -1,0 +1,7 @@
+{% if totalPages > 1 %}
+<nav class="pager">
+  {% if page > 1 %}<a href="{{ base }}page={{ page - 1 }}">&larr; Newer</a>{% endif %}
+  <span class="muted">Page {{ page }} of {{ totalPages }}</span>
+  {% if page < totalPages %}<a href="{{ base }}page={{ page + 1 }}">Older &rarr;</a>{% endif %}
+</nav>
+{% endif %}
