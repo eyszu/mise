@@ -6,11 +6,6 @@
     <AssemblyName>Mise</AssemblyName>
   </PropertyGroup>
   <ItemGroup>
-    <!-- <ProjectReference Include="../../../src/Enigma/Enigma.csproj" /> -->
-    <!-- <ProjectReference Include="../../../src/Enigma.Postgres/Enigma.Postgres.csproj" />
-    <ProjectReference Include="../../../src/Blink/Blink.csproj" /> -->
-  </ItemGroup>
-  <ItemGroup>
     <Content Include="migrations/**" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="views/**" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="themes/**" CopyToOutputDirectory="PreserveNewest" />
