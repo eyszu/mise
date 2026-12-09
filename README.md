@@ -1,3 +1,5 @@
+<img width="300" height="300" alt="Chibi Saleswoman with Growth Clipboard" src="https://github.com/user-attachments/assets/a44b1564-1fc7-4328-98d7-4e1e76531656" />
+
 # Mise
 
 A online shop in one .NET 10 project, built on 
