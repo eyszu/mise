@@ -23,10 +23,27 @@
         <div class="checks">{% for c in collections %}<label class="check"><input type="checkbox" name="collections" value="{{ c.id }}" {% if c.id in selected %}checked{% endif %}> {{ c.title }}</label>{% else %}<span class="muted small">No collections yet.</span>{% endfor %}</div>
       </div>
       <div class="card">
-        <label>Picture<span class="hint">PNG, JPEG, GIF or WebP, up to 5 MB</span><input type="file" name="image" accept="image/*"></label>
-        {% if f.image_url %}<img class="thumb" style="width:90px;height:90px" src="{{ f.image_url }}" alt="">{% endif %}
-        <input type="hidden" name="image_url" value="{{ f.image_url|default('') }}">
-        {{ m.field(f, errors, 'image_alt', 'Picture description (alt text)', 'text', 'Read aloud by screen readers and used by search engines.') }}
+        <h2 style="margin-top:0">Pictures</h2>
+        {% if images %}
+        <p class="muted small">The cover is shown in the shop's lists. Give every picture a description (alt text).</p>
+        {% for im in images %}
+        <div class="row" style="align-items:flex-start;margin-bottom:.6rem">
+          <img class="thumb" style="width:64px;height:64px" src="{{ im.url }}" alt="">
+          <div style="flex:1">
+            <input name="alt_{{ im.id }}" value="{{ im.alt }}" placeholder="Describe this picture" aria-label="Alt text">
+            <label class="check" style="margin:.2rem 0 0"><input type="radio" name="cover" value="{{ im.id }}" {% if loop.first %}checked{% endif %}> cover</label>
+            <label class="check" style="margin:0"><input type="checkbox" name="remove" value="{{ im.id }}"> remove</label>
+          </div>
+        </div>
+        {% endfor %}
+        {% endif %}
+        <label>Add pictures<span class="hint">Choose several at once. PNG, JPEG, GIF or WebP, up to 5 MB each, {{ maxImages }} per product.</span>
+          <input type="file" name="images" accept="image/*" multiple>
+          {% if errors.images %}<span class="err">{{ errors.images }}</span>{% endif %}
+        </label>
+        <label>Description for the new pictures<span class="hint">Read aloud by screen readers and used by search engines. You can refine each one later.</span>
+          <input name="new_alt" value="{{ f.new_alt|default('') }}">
+        </label>
       </div>
     </div>
   </div>

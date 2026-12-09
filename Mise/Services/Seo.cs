@@ -25,13 +25,14 @@ public sealed class Seo
 
     private static string Ser(Dictionary<string, object?> d) => JsonSerializer.Serialize(d.Where(kv => kv.Value != null).ToDictionary(kv => kv.Key, kv => kv.Value), Json);
 
-    public static string ProductJsonLd(Product p, StoreSettings s, string baseUrl) => Ser(new Dictionary<string, object?>
+    public static string ProductJsonLd(Product p, StoreSettings s, string baseUrl, IReadOnlyList<ProductImage>? images = null) => Ser(new Dictionary<string, object?>
     {
         ["@context"] = "https://schema.org",
         ["@type"] = "Product",
         ["name"] = p.Title,
         ["description"] = Markdown.ToPlain(p.Description, 300),
-        ["image"] = string.IsNullOrEmpty(p.ImageUrl) ? null : (p.ImageUrl.StartsWith('/') ? baseUrl + p.ImageUrl : p.ImageUrl),
+        ["image"] = images is { Count: > 0 } ? images.Select(i => i.Url.StartsWith('/') ? baseUrl + i.Url : i.Url).ToArray()
+            : string.IsNullOrEmpty(p.ImageUrl) ? null : (p.ImageUrl.StartsWith('/') ? baseUrl + p.ImageUrl : p.ImageUrl),
         ["sku"] = p.Sku,
         ["offers"] = new Dictionary<string, object?>
         {

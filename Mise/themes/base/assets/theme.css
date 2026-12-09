@@ -51,6 +51,7 @@ label{display:grid;gap:4px;font-size:.9rem}label.check{display:flex;gap:8px;alig
 .stack{display:grid;gap:12px}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .product{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin:24px 0}
 @media(max-width:700px){.product{grid-template-columns:1fr}}
+.thumbs{list-style:none;display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0;padding:0}.product-media .thumbs img{width:72px;height:72px;object-fit:cover;border-radius:var(--radius);border:1px solid var(--border)}.thumbs a:hover img{border-color:var(--accent)}
 .product-media img{width:100%;border-radius:var(--radius);border:1px solid var(--border)}
 .buy{display:flex;gap:12px;align-items:end;margin:16px 0}.buy label{width:110px}
 .prose{max-width:70ch}.prose img{border-radius:var(--radius)}

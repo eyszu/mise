@@ -53,6 +53,8 @@ public sealed class FormInput
 
     public UploadedFile? File(string name) => _d.File(name) is { Length: > 0 } f ? f : null;
 
+    public List<UploadedFile> Files(string name) => [.. _d.FilesNamed(name).Where(f => f.Length > 0)];
+
     public DateTimeOffset? Date(string name) =>
         DateTime.TryParse(_d[name], System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.AdjustToUniversal | System.Globalization.DateTimeStyles.AssumeUniversal, out DateTime d) ? new DateTimeOffset(d, TimeSpan.Zero) : null;
 }
@@ -65,12 +67,26 @@ b.Length > 12 && b[0] == 0x89 && b[1] == 0x50 && b[2] == 0x4E && b[3] == 0x47 ? 
             : b.Length > 6 && b[0] == 'G' && b[1] == 'I' && b[2] == 'F' && b[3] == '8' ? ".gif"
             : b.Length > 12 && b[0] == 'R' && b[1] == 'I' && b[2] == 'F' && b[3] == 'F' && b[8] == 'W' && b[9] == 'E' && b[10] == 'B' && b[11] == 'P' ? ".webp" : null;
 
+    /// <summary>Throws a 422 unless the file is a PNG, JPEG, GIF or WebP up to 5 MB (the type is read from the first bytes, not the file name). Returns the extension.</summary>
+    public static string Check(UploadedFile file)
+    {
+        if (file.Length > 5 * 1024 * 1024) { throw new ApiException(422, "image_too_large", $"{file.SafeFileName}: pictures can be at most 5 MB.", new Dictionary<string, string> { ["images"] = $"{file.SafeFileName}: pictures can be at most 5 MB." }); }
+        return Sniff(file.Data.Span) ?? throw new ApiException(422, "image_type", $"{file.SafeFileName}: not a PNG, JPEG, GIF or WebP picture.", new Dictionary<string, string> { ["images"] = $"{file.SafeFileName}: not a PNG, JPEG, GIF or WebP picture." });
+    }
+
+    /// <summary>Deletes an uploaded file given its public URL. Only files inside the uploads folder can be touched.</summary>
+    public static void Delete(string url, string directory)
+    {
+        if (!url.StartsWith("/uploads/", StringComparison.Ordinal)) { return; }
+        string name = Path.GetFileName(url);
+        string path = Path.Combine(directory, name);
+        try { if (name.Length > 0 && File.Exists(path)) { File.Delete(path); } } catch (IOException) { }
+    }
+
     /// <summary>Saves an uploaded picture (png, jpg, gif, webp up to 5 MB) and returns its public URL. The type is checked from the file's first bytes.</summary>
     public static async Task<string> SaveImageAsync(UploadedFile file, string directory)
     {
-        if (file.Length > 5 * 1024 * 1024) { throw new ApiException(422, "image_too_large", "Pictures can be at most 5 MB."); }
-        string? ext = Sniff(file.Data.Span);
-        if (ext == null) { throw new ApiException(422, "image_type", "That file is not a PNG, JPEG, GIF or WebP picture."); }
+        string ext = Check(file);
         Directory.CreateDirectory(directory);
         string name = Tokens.New()[..20].Replace('-', 'a').Replace('_', 'b').ToLowerInvariant() + ext;
         await file.SaveToAsync(Path.Combine(directory, name));

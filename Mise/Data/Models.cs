@@ -12,6 +12,8 @@ public sealed record Product(long Id, string Handle, string Title, string Descri
     public bool LowStock => TrackInventory && Stock <= 5;
 }
 
+public sealed record ProductImage(long Id, long ProductId, string Url, string Alt, int Position);
+
 public sealed record Collection(long Id, string Handle, string Title, string Description, string ImageUrl, string ImageAlt, string SeoTitle, string SeoDescription, int ProductCount)
 {
     public string Url => "/collections/" + Handle;

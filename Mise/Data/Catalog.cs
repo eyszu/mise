@@ -77,6 +77,39 @@ public static class Catalog
     public static Task<int?> AdjustStockAsync(IPgExecutor db, long id, int delta) =>
         db.QueryFirstOrDefaultAsync<int?>("update products set stock = greatest(0, stock + $2), updated_at = now() where id = $1 returning stock", r => r.GetInt(0), id, delta);
 
+    // ---- product pictures -----------------------------------------------------------------------------------
+    public const int MaxImages = 10;
+
+    public static Task<List<ProductImage>> ImagesAsync(IPgExecutor db, long productId) =>
+        db.QueryAsync("select id, product_id, url, alt, position from product_images where product_id = $1 order by position, id",
+            r => new ProductImage(r.GetLong("id"), r.GetLong("product_id"), r.GetString("url"), r.GetString("alt"), r.GetInt("position")), productId);
+
+    /// <summary>Ids of products that have at least one picture without alt text.</summary>
+    public static async Task<HashSet<long>> ProductsMissingAltAsync(IPgExecutor db) =>
+        [.. await db.QueryAsync("select distinct product_id from product_images where alt = ''", r => r.GetLong(0))];
+
+    /// <summary>
+    /// Applies the edits from the product form: new alt texts, removals, which picture is the cover, then new pictures at the end.
+    /// Returns the URLs that were removed so the files can be deleted. Afterwards products.image_url/image_alt follow the first picture.
+    /// </summary>
+    public static async Task<List<string>> UpdateImagesAsync(IPgExecutor db, long productId, IReadOnlyDictionary<long, string> alts, IReadOnlyCollection<long> remove, long? cover,
+        IReadOnlyList<(string Url, string Alt)> added)
+    {
+        foreach (var (id, alt) in alts) { await db.ExecuteAsync("update product_images set alt = $3 where id = $2 and product_id = $1", productId, id, alt); }
+        var removed = remove.Count == 0 ? [] : await db.QueryAsync("delete from product_images where product_id = $1 and id = any($2::bigint[]) returning url", r => r.GetString(0), productId, (object)remove.ToArray());
+        if (cover != null) { await db.ExecuteAsync("update product_images set position = -1 where product_id = $1 and id = $2", productId, cover.Value); }
+        foreach (var (url, alt) in added)
+        {
+            await db.ExecuteAsync("insert into product_images (product_id, url, alt, position) values ($1, $2, $3, coalesce((select max(position) from product_images where product_id = $1), -1) + 1)", productId, url, alt);
+        }
+
+        await db.ExecuteAsync("with o as (select id, row_number() over (order by position, id) - 1 as rn from product_images where product_id = $1) update product_images i set position = o.rn from o where i.id = o.id", productId);
+        await db.ExecuteAsync(
+            "update products set image_url = coalesce((select url from product_images where product_id = $1 order by position, id limit 1), ''), image_alt = coalesce((select alt from product_images where product_id = $1 order by position, id limit 1), '') where id = $1",
+            productId);
+        return removed;
+    }
+
     // ---- collections --------------------------------------------------------------------------------------
 
     private const string CCols = "c.id, c.handle, c.title, c.description, c.image_url, c.image_alt, c.seo_title, c.seo_description, (select count(*) from collection_products cp join products p on p.id = cp.product_id where cp.collection_id = c.id and p.status = 'active')::int as product_count";

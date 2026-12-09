@@ -56,9 +56,10 @@ public static class Storefront
             if (p.Status != "active") { throw new HttpException(404, "Product not found."); }
             var (related, _) = await Catalog.ListProductsAsync(db, "active", null, null, "newest", 1, 5);
             Seo seo = S(req, p.SeoTitle, p.Title, p.SeoDescription, p.Description, p.ImageUrl, "product");
-            seo.JsonLd = Seo.ProductJsonLd(p, shop.Store, shop.BaseUrl);
+            List<ProductImage> images = await Catalog.ImagesAsync(db, p.Id);
+            seo.JsonLd = Seo.ProductJsonLd(p, shop.Store, shop.BaseUrl, images);
             req.Set("ga_event", new GaEvent("view_item", new { currency = shop.Store.Currency, value = p.PriceCents / 100m, items = new[] { new { item_id = p.Sku ?? p.Handle, item_name = p.Title, price = p.PriceCents / 100m } } }));
-            await shop.Render(req, res, "product.html", new { product = p, related = related.Where(x => x.Id != p.Id).Take(4).ToList() }, seo);
+            await shop.Render(req, res, "product.html", new { product = p, images, related = related.Where(x => x.Id != p.Id).Take(4).ToList() }, seo);
         });
 
         // ---- blog -----------------------------------------------------------------------------------------------

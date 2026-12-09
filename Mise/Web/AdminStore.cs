@@ -309,11 +309,12 @@ public static partial class AdminRoutes
         {
             var (products, _) = await Catalog.ListProductsAsync(db, null, null, null, "title", 1, 500);
             var (posts, _) = await Blog.ListAsync(db, false, null, null, 1, 500);
+            HashSet<long> noAlt = await Catalog.ProductsMissingAltAsync(db);
             await shop.AdminPage(req, res, "seo.html", new
             {
-                products, posts,
+                products, posts, noAlt = noAlt.ToList(),
                 gtagOn = shop.Store.GtagId != "",
-                missingProducts = products.Count(p => p.Status != "archived" && (p.SeoTitle == "" || p.SeoDescription == "" || (p.ImageUrl != "" && p.ImageAlt == ""))),
+                missingProducts = products.Count(p => p.Status != "archived" && (p.SeoTitle == "" || p.SeoDescription == "" || noAlt.Contains(p.Id))),
                 missingPosts = posts.Count(p => p.SeoTitle == "" || p.SeoDescription == "" || (p.ImageUrl != "" && p.ImageAlt == "")),
             });
         });

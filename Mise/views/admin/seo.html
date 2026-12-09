@@ -11,7 +11,7 @@
 <div class="card"><h2 style="margin-top:0">Products</h2>
 <table><thead><tr><th>Product</th><th>Page URL</th><th>Title</th><th>Description</th><th>Alt text</th></tr></thead><tbody>
 {% for p in products %}<tr><td><a href="/admin/products/{{ p.id }}">{{ p.title }}</a></td><td class="muted small">{{ p.url }}</td>
-<td>{{ '✓' if p.seoTitle else '—' }}</td><td>{{ '✓' if p.seoDescription else '—' }}</td><td>{% if p.imageUrl %}{{ '✓' if p.imageAlt else '—' }}{% else %}<span class="muted">no picture</span>{% endif %}</td></tr>
+<td>{{ '✓' if p.seoTitle else '—' }}</td><td>{{ '✓' if p.seoDescription else '—' }}</td><td>{% if p.imageUrl %}{{ '—' if p.id in noAlt else '✓' }}{% else %}<span class="muted">no picture</span>{% endif %}</td></tr>
 {% else %}<tr><td colspan="5" class="muted">No products.</td></tr>{% endfor %}</tbody></table></div>
 <div class="card"><h2 style="margin-top:0">Blog posts</h2>
 <table><thead><tr><th>Post</th><th>Page URL</th><th>Title</th><th>Description</th><th>Alt text</th></tr></thead><tbody>

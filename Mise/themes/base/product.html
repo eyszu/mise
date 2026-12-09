@@ -2,7 +2,21 @@
 {% block content %}
 <article class="product">
   <div class="product-media">
-    {% if product.imageUrl %}<img src="{{ product.imageUrl }}" alt="{{ product.imageAlt or product.title }}">{% else %}<div class="noimg big">{{ product.title|first }}</div>{% endif %}
+    {% if product.imageUrl %}<img id="product-main" src="{{ product.imageUrl }}" alt="{{ product.imageAlt or product.title }}">{% else %}<div class="noimg big">{{ product.title|first }}</div>{% endif %}
+    {% if images and images|length > 1 %}
+    <ul class="thumbs">
+      {% for im in images %}<li><a href="{{ im.url }}" data-alt="{{ im.alt or product.title }}"><img src="{{ im.url }}" alt="{{ im.alt or product.title }}" loading="lazy"></a></li>{% endfor %}
+    </ul>
+    <script>
+      document.querySelectorAll('.thumbs a').forEach(function (a) {
+        a.addEventListener('click', function (e) {
+          e.preventDefault();
+          var m = document.getElementById('product-main');
+          if (m) { m.src = a.href; m.alt = a.dataset.alt; }
+        });
+      });
+    </script>
+    {% endif %}
   </div>
   <div class="product-info">
     <h1>{{ product.title }}</h1>

@@ -325,9 +325,10 @@ test('low stock shows on the dashboard', async () => {
 
 test('product images: only real pictures are accepted, and they are served', async () => {
   const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
-  const mk = (data, name) => { const f = new FormData(); f.set('title', 'Pic Product'); f.set('price', '3.00'); f.set('status', 'active'); f.set('stock', '1'); f.set('image_alt', 'A pixel'); f.set('image', new Blob([data]), name); return f; };
+  const mk = (data, name) => { const f = new FormData(); f.set('title', 'Pic Product'); f.set('price', '3.00'); f.set('status', 'active'); f.set('stock', '1'); f.set('new_alt', 'A pixel'); f.set('images', new Blob([data]), name); return f; };
   const bad = await admin.req('POST', '/admin/products', { multipart: mk(Buffer.from('<?php echo 1;'), 'x.png') });
   assert.equal(bad.status, 422); assert.match(plain(bad.text), /not a PNG, JPEG, GIF or WebP/);
+  assert.equal((await db.query("select count(*)::int n from products where title = 'Pic Product'"))[0].n, 0); // nothing half-saved
   const ok = await admin.req('POST', '/admin/products', { multipart: mk(png, 'pixel.png') });
   assert.equal(ok.status, 303);
   const [p] = await db.query("select image_url, image_alt from products where title = 'Pic Product'");
@@ -346,4 +347,76 @@ test('deleting a product keeps old orders readable', async () => {
   await admin.post(`/admin/products/${ids.tee}/delete`, {});
   assert.match(plain((await b.get(loc)).text), /Plain Tee/);
   assert.equal((await browser(app.base).get('/products/plain-tee')).status, 404);
+});
+
+test('several pictures at once: upload, cover, alt text, removal, limits, gallery and JSON-LD', async () => {
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+  const gif = Buffer.from('R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==', 'base64');
+  const base = { title: 'Gallery Item', price: '9.00', status: 'active', stock: '5', track_inventory: 'on' };
+  const fd = f => { const x = new FormData(); for (const [k, v] of Object.entries(f)) x.set(k, v); return x; };
+  const multi = (extra, files) => { const x = fd({ ...base, ...extra }); for (const [d, n] of files) x.append('images', new Blob([d]), n); return x; };
+
+  // one bad file among good ones: nothing is saved at all
+  const bad = await admin.req('POST', '/admin/products', { multipart: multi({}, [[png, 'a.png'], [Buffer.from('MZ not a picture'), 'b.png']]) });
+  assert.equal(bad.status, 422); assert.match(plain(bad.text), /b\.png: not a PNG, JPEG, GIF or WebP/);
+  assert.equal((await db.query("select count(*)::int n from products where title = 'Gallery Item'"))[0].n, 0);
+
+  // three pictures in one go
+  const ok = await admin.req('POST', '/admin/products', { multipart: multi({ new_alt: 'Front view' }, [[png, 'a.png'], [gif, 'b.gif'], [png, 'c.png']]) });
+  assert.equal(ok.status, 303);
+  const pid = idOf(ok);
+  let imgs = await db.query('select * from product_images where product_id=$1 order by position', [pid]);
+  assert.equal(imgs.length, 3); assert.deepEqual(imgs.map(i => i.position), [0, 1, 2]); assert.ok(imgs.every(i => i.alt === 'Front view'));
+  assert.match(imgs[1].url, /\.gif$/);
+  for (const i of imgs) assert.equal((await fetch(app.base + i.url)).status, 200);
+  assert.equal((await db.query('select image_url from products where id=$1', [pid]))[0].image_url, imgs[0].url); // cover follows the first picture
+
+  // storefront gallery, cover, and structured data with every picture
+  const handle = (await db.query('select handle from products where id=$1', [pid]))[0].handle;
+  const page = (await browser(app.base).get('/products/' + handle)).text;
+  assert.equal((page.match(/<ul class="thumbs">[\s\S]*?<\/ul>/)[0].match(/<img /g) || []).length, 3);
+  assert.match(page, new RegExp('id="product-main" src="' + imgs[0].url));
+  const ld = JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(page)[1]);
+  assert.equal(ld.image.length, 3);
+
+  // the edit form shows them with alt fields; make the second one the cover, rename its alt, remove the third
+  const form = plain((await admin.get('/admin/products/' + pid)).text);
+  assert.match(form, /Add pictures/);
+  const edit = fd({ ...base, [`alt_${imgs[0].id}`]: 'Front view', [`alt_${imgs[1].id}`]: 'Side view', [`alt_${imgs[2].id}`]: 'Front view', cover: String(imgs[1].id), remove: String(imgs[2].id) });
+  assert.equal((await admin.req('POST', '/admin/products/' + pid, { multipart: edit })).status, 303);
+  imgs = await db.query('select * from product_images where product_id=$1 order by position', [pid]);
+  assert.equal(imgs.length, 2); assert.equal(imgs[0].alt, 'Side view'); assert.match(imgs[0].url, /\.gif$/); assert.deepEqual(imgs.map(i => i.position), [0, 1]);
+  const prod = (await db.query('select image_url, image_alt from products where id=$1', [pid]))[0];
+  assert.deepEqual([prod.image_url, prod.image_alt], [imgs[0].url, 'Side view']);
+
+  // the removed file is gone from disk, the others stay
+  assert.equal((await fetch(app.base + imgs[0].url)).status, 200);
+
+  // add two more on edit; they go to the end
+  const more = fd({ ...base, new_alt: 'Detail', ...Object.fromEntries(imgs.map(i => [`alt_${i.id}`, i.alt])) });
+  more.append('images', new Blob([png]), 'd.png'); more.append('images', new Blob([png]), 'e.png');
+  assert.equal((await admin.req('POST', '/admin/products/' + pid, { multipart: more })).status, 303);
+  imgs = await db.query('select * from product_images where product_id=$1 order by position', [pid]);
+  assert.deepEqual(imgs.map(i => i.alt), ['Side view', 'Front view', 'Detail', 'Detail']);
+
+  // the limit of 10
+  const lots = fd({ ...base, ...Object.fromEntries(imgs.map(i => [`alt_${i.id}`, i.alt])) });
+  for (let i = 0; i < 7; i++) lots.append('images', new Blob([png]), `x${i}.png`);
+  const over = await admin.req('POST', '/admin/products/' + pid, { multipart: lots });
+  assert.equal(over.status, 422); assert.match(plain(over.text), /at most 10 pictures/);
+  assert.equal((await db.query('select count(*)::int n from product_images where product_id=$1', [pid]))[0].n, 4);
+
+  // removing every picture clears the cover
+  const clear = fd({ ...base, ...Object.fromEntries(imgs.map(i => [`alt_${i.id}`, i.alt])) });
+  for (const i of imgs) clear.append('remove', String(i.id));
+  assert.equal((await admin.req('POST', '/admin/products/' + pid, { multipart: clear })).status, 303);
+  assert.equal((await db.query('select image_url from products where id=$1', [pid]))[0].image_url, '');
+  assert.doesNotMatch((await browser(app.base).get('/products/' + handle)).text, /class="thumbs"/);
+
+  // deleting a product deletes its picture files
+  const keep = await admin.req('POST', '/admin/products', { multipart: multi({ title: 'Gone Soon' }, [[png, 'z.png']]) });
+  const url = (await db.query('select url from product_images where product_id=$1', [idOf(keep)]))[0].url;
+  assert.equal((await fetch(app.base + url)).status, 200);
+  await admin.post(`/admin/products/${idOf(keep)}/delete`, {});
+  assert.equal((await fetch(app.base + url)).status, 404);
 });

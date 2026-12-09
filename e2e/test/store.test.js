@@ -222,8 +222,8 @@ test('SEO: custom title, description, URL and image alt text for products', asyn
   const [p] = await db.query("select id from products where handle='lamp'");
   const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
   const fd = new FormData();
-  for (const [k, v] of Object.entries({ title: 'Lamp', description: 'Bright.', price: '30.00', status: 'active', stock: '3', track_inventory: 'on', handle: 'reading-lamp', seo_title: 'Best Reading Lamp', seo_description: 'A bright lamp for late nights', image_alt: 'Brass lamp on a desk' })) fd.set(k, v);
-  fd.set('image', new Blob([png]), 'lamp.png');
+  for (const [k, v] of Object.entries({ title: 'Lamp', description: 'Bright.', price: '30.00', status: 'active', stock: '3', track_inventory: 'on', handle: 'reading-lamp', seo_title: 'Best Reading Lamp', seo_description: 'A bright lamp for late nights', new_alt: 'Brass lamp on a desk' })) fd.set(k, v);
+  fd.set('images', new Blob([png]), 'lamp.png');
   assert.equal((await admin.req('POST', `/admin/products/${p.id}`, { multipart: fd })).status, 303);
   const page = (await pub.get('/products/reading-lamp')).text;
   assert.match(page, /<title>Best Reading Lamp<\/title>/); assert.match(page, /content="A bright lamp for late nights"/);

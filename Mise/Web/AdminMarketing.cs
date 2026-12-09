@@ -132,7 +132,7 @@ public static partial class AdminRoutes
                 BlogPost p = await Blog.CreateAsync(db, req.Get<AdminUser>("admin")!.Id, await ReadPostWithImage(FormInput.Of(req)));
                 await shop.Redirect(res, $"/admin/blog/{p.Id}", "ok", p.Status == "published" ? "Post published." : "Draft saved.");
             }
-            catch (ApiException ex) when (ex.Fields != null || ex.Code is "image_type" or "image_too_large")
+            catch (ApiException ex) when (ex.Fields != null)
             {
                 await shop.Invalid(req, res, "post-form.html", D(("post", null), ("categories", await Blog.CategoriesAsync(db))), ex);
             }
@@ -147,7 +147,7 @@ public static partial class AdminRoutes
                 await Blog.UpdateAsync(db, id, await ReadPostWithImage(FormInput.Of(req)));
                 await shop.Redirect(res, $"/admin/blog/{id}", "ok", "Post saved.");
             }
-            catch (ApiException ex) when (ex.Fields != null || ex.Code is "image_type" or "image_too_large")
+            catch (ApiException ex) when (ex.Fields != null)
             {
                 await shop.Invalid(req, res, "post-form.html", D(("post", existing), ("categories", await Blog.CategoriesAsync(db))), ex);
             }
